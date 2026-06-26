@@ -1,0 +1,57 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - link "WhiskerCare Hub" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - img "WhiskerCare Hub" [ref=e7]
+      - generic [ref=e13]:
+        - img [ref=e15]
+        - group [ref=e19]:
+          - combobox [expanded] [ref=e20]
+          - group [ref=e21]:
+            - img [ref=e22]
+      - generic [ref=e25]:
+        - link "Track Delivery" [ref=e26] [cursor=pointer]:
+          - /url: /track-delivery
+          - img
+          - generic [ref=e27]: Track Delivery
+        - link "Contact Us" [ref=e28] [cursor=pointer]:
+          - /url: /contact
+          - img
+          - generic [ref=e29]: Contact Us
+        - link "Login" [ref=e30] [cursor=pointer]:
+          - /url: /login
+          - img
+          - generic [ref=e31]: Login
+        - link "Cart" [ref=e32] [cursor=pointer]:
+          - /url: /cart
+          - img
+          - generic [ref=e33]: Cart
+    - navigation [ref=e35]:
+      - navigation "Main" [ref=e36]:
+        - list [ref=e38]:
+          - listitem [ref=e39]:
+            - button "Cats" [ref=e40]:
+              - text: Cats
+              - img [ref=e41]
+          - listitem [ref=e43]:
+            - button "Dogs" [ref=e44]:
+              - text: Dogs
+              - img [ref=e45]
+          - listitem [ref=e47]:
+            - link "Birds" [ref=e48] [cursor=pointer]:
+              - /url: /birds
+          - listitem [ref=e49]:
+            - button "Pharmacy" [ref=e50]:
+              - text: Pharmacy
+              - img [ref=e51]
+          - listitem [ref=e53]:
+            - button "Shop by Breed" [ref=e54]:
+              - text: Shop by Breed
+              - img [ref=e55]
+          - listitem [ref=e57]:
+            - link "Consult Vet" [ref=e58] [cursor=pointer]:
+              - /url: /consult-vet
+  - main [ref=e59]
+  - button "Open Next.js Dev Tools" [ref=e65] [cursor=pointer]:
+    - img [ref=e66]

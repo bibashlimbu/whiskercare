@@ -1,0 +1,942 @@
+[     183ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[     209ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[   21567ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[   21618ms] [LOG] [Fast Refresh] done in 128ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[   48875ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[   48909ms] [LOG] [Fast Refresh] done in 114ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[  210551ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[  210916ms] [LOG] [Fast Refresh] done in 449ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[  440180ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[  440744ms] [LOG] [Fast Refresh] done in 549ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[  440850ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[  441371ms] [LOG] [Fast Refresh] done in 622ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1064966ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1065353ms] [LOG] [Fast Refresh] done in 484ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1065539ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1065886ms] [LOG] [Fast Refresh] done in 458ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1066023ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1066068ms] [LOG] [Fast Refresh] done in 154ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1067808ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1068089ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |           ^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1068090ms] [ERROR] ./app/layout.tsx:34:39
+Unterminated regexp literal
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |                                       ^^^^^^^^^^^^^^^^^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1068187ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |           ^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1068188ms] [ERROR] ./app/layout.tsx:34:39
+Unterminated regexp literal
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |                                       ^^^^^^^^^^^^^^^^^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1068197ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1068274ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/:0
+[ 1068594ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_react-dom_0kla17-._.js:15305
+[ 1068773ms] Error: ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |           ^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed
+
+
+    at <unknown> (Error: ./app/layout.tsx:34:11)
+    at Object.getCompilationErrors (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\hot-reloader-turbopack.js:1186:59)
+    at DevBundlerService.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\lib\dev-bundler-service.js:44:55)
+    at DevServer.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:720:42)
+    at DevServer.findPageComponents (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:690:43)
+    at async DevServer.renderErrorToResponseImpl (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\base-server.js:1753:26)
+[ 1068722ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1068729ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |           ^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1068729ms] [ERROR] ./app/layout.tsx:34:39
+Unterminated regexp literal
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |                                       ^^^^^^^^^^^^^^^^^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1068729ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |           ^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1068729ms] [ERROR] ./app/layout.tsx:34:39
+Unterminated regexp literal
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |                                       ^^^^^^^^^^^^^^^^^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1068803ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |           ^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1068803ms] [ERROR] ./app/layout.tsx:34:39
+Unterminated regexp literal
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>{children}</TooltipProvider>
+     |                                       ^^^^^^^^^^^^^^^^^
+  35 |         <Header />
+  36 |         <main className="flex-1">{children}</main>
+  37 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1068846ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1073888ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1073922ms] [ERROR] ./app/layout.tsx:38:9
+Expression expected
+  36 |
+  37 |           
+> 38 |         </TooltipProvider>
+     |         ^
+  39 |         <Header />
+  40 |         <main className="flex-1">{children}</main>
+  41 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1073922ms] [ERROR] ./app/layout.tsx:38:10
+Unterminated regexp literal
+  36 |
+  37 |           
+> 38 |         </TooltipProvider>
+     |          ^^^^^^^^^^^^^^^^^
+  39 |         <Header />
+  40 |         <main className="flex-1">{children}</main>
+  41 |       </body>
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1077952ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>
+     |           ^
+  35 |
+  36 |
+  37 |
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1077957ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1078697ms] [ERROR] ./app/layout.tsx:34:11
+Expression expected
+  32 |     >
+  33 |       <body className="min-h-full flex flex-col light">
+> 34 |         < <TooltipProvider>
+     |           ^
+  35 |
+  36 |
+  37 |
+
+Parsing ecmascript source code failed @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1078719ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1082992ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1083034ms] [LOG] [Fast Refresh] done in 80ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1083184ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1083393ms] [LOG] [Fast Refresh] done in 311ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1083474ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/:0
+[ 1083612ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1083640ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1083679ms] ReferenceError: TooltipProvider is not defined
+    at RootLayout (about://React/Server/C:%5CUsers%5Cbross%5CDesktop%5Cpet-ecommerce2.0%5C.next%5Cdev%5Cserver%5Cchunks%5Cssr%5C%5Broot-of-the-server%5D__0qzd-38._.js?0:122:275)
+    at resolveErrorDev (http://localhost:3000/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-6._.js:1919:105)
+    at processFullStringRow (http://localhost:3000/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-6._.js:2434:29)
+    at processFullBinaryRow (http://localhost:3000/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-6._.js:2393:9)
+    at processBinaryChunk (http://localhost:3000/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-6._.js:2502:221)
+    at progress (http://localhost:3000/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-6._.js:2689:13)
+[ 1087995ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1088588ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1088703ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1088921ms] [WARNING] [Fast Refresh] performing full reload because your application had an unrecoverable error @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1088941ms] [LOG] [Fast Refresh] done in 1020ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1089295ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1089360ms] [LOG] [Fast Refresh] done in 168ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1089469ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1089500ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1096791ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1096885ms] [LOG] [Fast Refresh] done in 183ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1097008ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1097106ms] [LOG] [Fast Refresh] done in 208ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1097226ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1097270ms] [LOG] [Fast Refresh] done in 157ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1099248ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1099363ms] [LOG] [Fast Refresh] done in 89ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1099940ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1100035ms] [LOG] [Fast Refresh] done in 98ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1103037ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1103161ms] [LOG] [Fast Refresh] done in 64ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1134792ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1134913ms] [LOG] [Fast Refresh] done in 71ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1142198ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1142365ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1142416ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1142459ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1142463ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1142522ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1142555ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/:0
+[ 1142686ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_react-dom_0kla17-._.js:15305
+[ 1142733ms] Error: ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx
+
+
+    at <unknown> (Error: ./components/root/header.tsx:187:15)
+    at Object.getCompilationErrors (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\hot-reloader-turbopack.js:1186:59)
+    at DevBundlerService.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\lib\dev-bundler-service.js:44:55)
+    at DevServer.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:720:42)
+    at DevServer.findPageComponents (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:690:43)
+    at async DevServer.renderErrorToResponseImpl (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\base-server.js:1753:26)
+[ 1142727ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1142783ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1142783ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1142837ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1142856ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1143008ms] [ERROR] ./components/root/header.tsx:187:15
+Expected '</', got 'ident'
+  185 |             <Tooltip></Tooltip>
+  186 |             <Button
+> 187 |               key={label}
+      |               ^^^
+  188 |               variant="ghost"
+  189 |               size="icon"
+  190 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1143066ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1143827ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1143892ms] [ERROR] ./components/root/header.tsx:190:15
+Expected '</', got 'ident'
+  188 |             </Tooltip>
+  189 |             <Button
+> 190 |               key={label}
+      |               ^^^
+  191 |               variant="ghost"
+  192 |               size="icon"
+  193 |               asChild
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1157398ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1158003ms] [LOG] [Fast Refresh] done in 370ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1158142ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1158222ms] [LOG] [Fast Refresh] done in 183ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1158388ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1158437ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1158579ms] [ERROR] Each child in a list should have a unique "key" prop.%s%s See https://react.dev/link/warning-keys for more information. 
+
+Check the render method of `div`.  It was passed a child from Header. @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1158716ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1158809ms] [LOG] [Fast Refresh] done in 219ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1161931ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1162046ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1162119ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1162169ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1162169ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1162256ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1162277ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/:0
+[ 1162399ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_react-dom_0kla17-._.js:15305
+[ 1162417ms] Error: ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx
+
+
+    at <unknown> (Error: ./components/root/header.tsx:188:13)
+    at Object.getCompilationErrors (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\hot-reloader-turbopack.js:1186:59)
+    at DevBundlerService.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\lib\dev-bundler-service.js:44:55)
+    at DevServer.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:720:42)
+    at DevServer.findPageComponents (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:690:43)
+    at async DevServer.renderErrorToResponseImpl (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\base-server.js:1753:26)
+[ 1162437ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1162466ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1162467ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1162526ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1162600ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1162648ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1163430ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1163431ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <Too
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1167646ms] [ERROR] ./components/root/header.tsx:188:13
+Expression expected
+  186 | <TooltipTrigger
+  187 |
+> 188 |             <Button
+      |             ^
+  189 |               key={label}
+  190 |               variant="ghost"
+  191 |               size="icon"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1167650ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1169189ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1169268ms] [LOG] [Fast Refresh] done in 171ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1169409ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1169722ms] [LOG] [Fast Refresh] done in 419ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1169971ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1170022ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1170148ms] [ERROR] Each child in a list should have a unique "key" prop.%s%s See https://react.dev/link/warning-keys for more information. 
+
+Check the render method of `div`.  It was passed a child from Header. @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1180835ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1180963ms] [LOG] [Fast Refresh] done in 72ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1198393ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1198476ms] [LOG] [Fast Refresh] done in 66ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1206662ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1206757ms] [LOG] [Fast Refresh] done in 96ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1231830ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1231942ms] [LOG] [Fast Refresh] done in 69ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1236696ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1236796ms] [LOG] [Fast Refresh] done in 69ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1238493ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1238629ms] [LOG] [Fast Refresh] done in 69ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1238659ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1238721ms] [LOG] [Fast Refresh] done in 37ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1242236ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1242336ms] [LOG] [Fast Refresh] done in 66ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1249828ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1249864ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1249864ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1249934ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1249978ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1249981ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/?_rsc=q3mOO9BClNZHexY7:0
+[ 1249999ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3000/:0
+[ 1250089ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_react-dom_0kla17-._.js:15305
+[ 1250178ms] Error: ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx
+
+
+    at <unknown> (Error: ./components/root/header.tsx:200:13)
+    at Object.getCompilationErrors (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\hot-reloader-turbopack.js:1186:59)
+    at DevBundlerService.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\lib\dev-bundler-service.js:44:55)
+    at DevServer.getCompilationError (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:720:42)
+    at DevServer.findPageComponents (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\dev\next-dev-server.js:690:43)
+    at async DevServer.renderErrorToResponseImpl (file://C:\Users\bross\Desktop\pet-ecommerce2.0\node_modules\next\dist\server\base-server.js:1753:26)
+[ 1250109ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1250112ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250112ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250112ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250113ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250174ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250174ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250225ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1250398ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250398ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250447ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1250545ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250546ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1250602ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1251793ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <Tool
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1251793ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <Tool
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1251796ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1254540ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1254541ms] [ERROR] ./components/root/header.tsx:200:13
+Expression expected
+  198 | <TooltipContent
+  199 |
+> 200 |             </Tooltip>
+      |             ^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1254541ms] [ERROR] ./components/root/header.tsx:200:14
+Unterminated regexp literal
+  198 | <TooltipContent
+  199 |
+> 200 |             </Tooltip>
+      |              ^^^^^^^^^
+  201 |           ))}
+  202 |           <Button
+  203 |             variant="secondary"
+
+Parsing ecmascript source code failed
+
+Import trace:
+  Server Component:
+    ./components/root/header.tsx
+    ./app/layout.tsx @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1945
+[ 1255672ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1255718ms] [LOG] [Fast Refresh] done in 121ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1255855ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1256128ms] [LOG] [Fast Refresh] done in 382ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1gdrd03._.js:1226
+[ 1256252ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1256290ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1256382ms] [ERROR] Each child in a list should have a unique "key" prop.%s%s See https://react.dev/link/warning-keys for more information. 
+
+Check the render method of `div`.  It was passed a child from Header. @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:3318
+[ 1257791ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1257909ms] [LOG] [Fast Refresh] done in 71ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1261250ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1261341ms] [LOG] [Fast Refresh] done in 90ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1306573ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1306734ms] [LOG] [Fast Refresh] done in 176ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1315926ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1316027ms] [LOG] [Fast Refresh] done in 85ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1318622ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1318725ms] [LOG] [Fast Refresh] done in 63ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1335250ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1335372ms] [LOG] [Fast Refresh] done in 78ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1898123ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1899456ms] [LOG] [Fast Refresh] done in 1340ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1899920ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1900379ms] [LOG] [Fast Refresh] done in 573ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1900600ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1900924ms] [LOG] [Fast Refresh] done in 430ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1901117ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1901712ms] [LOG] [Fast Refresh] done in 697ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1933856ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1933947ms] [LOG] [Fast Refresh] done in 180ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1934051ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1934114ms] [LOG] [Fast Refresh] done in 166ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1960096ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1960266ms] [LOG] [Fast Refresh] done in 242ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1960368ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1960375ms] [LOG] [Fast Refresh] done in 109ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1970519ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477
+[ 1970696ms] [LOG] [Fast Refresh] done in 281ms @ http://localhost:3000/_next/static/chunks/node_modules_next_dist_1ybzpk2._.js:2477

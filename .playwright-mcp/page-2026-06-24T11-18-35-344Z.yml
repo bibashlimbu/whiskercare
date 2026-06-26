@@ -1,0 +1,70 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - button "Open menu" [ref=e6]:
+          - img
+          - generic [ref=e7]: Open menu
+        - link "WhiskerCare Hub WhiskerCare" [ref=e8] [cursor=pointer]:
+          - /url: /
+          - img "WhiskerCare Hub" [ref=e9]
+          - generic [ref=e10]: WhiskerCare
+      - generic [ref=e15]:
+        - img [ref=e17]
+        - group [ref=e21]:
+          - combobox [expanded] [ref=e22]
+          - group [ref=e23]:
+            - img [ref=e24]
+      - generic [ref=e27]:
+        - link "Track Delivery" [ref=e28] [cursor=pointer]:
+          - /url: /track-delivery
+          - img
+          - generic [ref=e29]: Track Delivery
+        - link "Contact Us" [ref=e30] [cursor=pointer]:
+          - /url: /contact
+          - img
+          - generic [ref=e31]: Contact Us
+        - link "Login" [ref=e32] [cursor=pointer]:
+          - /url: /login
+          - img
+          - generic [ref=e33]: Login
+        - link "Cart" [ref=e34] [cursor=pointer]:
+          - /url: /cart
+          - img
+          - generic [ref=e35]: Cart
+    - navigation [ref=e37]:
+      - navigation "Main" [ref=e38]:
+        - list [ref=e40]:
+          - listitem [ref=e41]:
+            - button "Cats" [ref=e42]:
+              - img [ref=e43]
+              - text: Cats
+              - img [ref=e46]
+          - listitem [ref=e48]:
+            - button "Dogs" [ref=e49]:
+              - img [ref=e50]
+              - text: Dogs
+              - img [ref=e54]
+          - listitem [ref=e56]:
+            - link "Birds" [ref=e57] [cursor=pointer]:
+              - /url: /birds
+              - img [ref=e58]
+              - text: Birds
+          - listitem [ref=e62]:
+            - button "Pharmacy" [ref=e63]:
+              - img [ref=e64]
+              - text: Pharmacy
+              - img [ref=e67]
+          - listitem [ref=e69]:
+            - button "Shop by Breed" [ref=e70]:
+              - img [ref=e71]
+              - text: Shop by Breed
+              - img [ref=e76]
+          - listitem [ref=e78]:
+            - link "Consult Vet" [ref=e79] [cursor=pointer]:
+              - /url: /consult-vet
+              - img [ref=e80]
+              - text: Consult Vet
+  - main [ref=e84]
+  - button "Open Next.js Dev Tools" [ref=e90] [cursor=pointer]:
+    - img [ref=e91]
