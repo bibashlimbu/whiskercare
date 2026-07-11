@@ -1,9 +1,9 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, Suspense } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Eye, EyeOff, Mail, Lock } from "lucide-react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Eye, EyeOff, Mail, Lock, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -42,7 +42,17 @@ function FacebookIcon({ className }: { className?: string }) {
 }
 
 export default function LoginPage() {
+    return (
+        <Suspense fallback={<div className="mx-auto w-full max-w-7xl flex items-center justify-center min-h-screen"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>}>
+            <LoginForm />
+        </Suspense>
+    )
+}
+
+function LoginForm() {
     const router = useRouter()
+    const searchParams = useSearchParams()
+    const redirectTo = searchParams.get("redirectTo")
     const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState("")
     const [pending, setPending] = useState(false)
@@ -62,13 +72,18 @@ export default function LoginPage() {
         })
 
         if (authError) {
-            setError("Invalid email or password")
+            setError(
+                authError.message?.includes("Too many requests")
+                    ? authError.message
+                    : "Invalid email or password"
+            )
             setPending(false)
             return
         }
 
         const role = (data?.user as { role?: string } | undefined)?.role || "user"
-        router.push(role === "admin" ? "/admin/dashboard" : "/user/dashboard")
+        const safeRedirect = redirectTo?.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : null
+        router.push(safeRedirect || (role === "admin" ? "/admin/dashboard" : "/"))
     }
 
     const GoogleWithSignIn = async () => {
@@ -107,7 +122,7 @@ export default function LoginPage() {
                     </div>
 
                     <img
-                        src="/hero-section/paw-gold.svg"
+                        src="/paw-gold.svg"
                         alt=""
                         className="absolute -bottom-6 -right-6 size-32 opacity-20"
                     />
@@ -237,7 +252,7 @@ export default function LoginPage() {
                     <p className="mt-8 text-center text-sm text-muted-foreground">
                         Don&apos;t have an account?{" "}
                         <Link
-                            href="/auth/signup"
+                            href={`/signup${redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ""}`}
                             className="font-semibold text-primary underline-offset-4 hover:underline"
                         >
                             Create one

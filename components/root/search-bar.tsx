@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import {
   SearchIcon,
   TrendingUpIcon,
@@ -17,7 +18,7 @@ import {
 import { Command as CommandPrimitive } from "cmdk"
 import { Button } from "@/components/ui/button"
 
-const trending = [
+const DEFAULT_TRENDING = [
   "Dog Food",
   "Cat Food",
   "Cat Litter",
@@ -26,7 +27,7 @@ const trending = [
   "Grooming Kit",
 ]
 
-const suggestions = [
+const DEFAULT_SUGGESTIONS = [
   "Dog Food",
   "Cat Food",
   "Cat Litter",
@@ -45,11 +46,24 @@ const suggestions = [
 ]
 
 export function SearchBar() {
+  const router = useRouter()
   const [open, setOpen] = React.useState(false)
   const [value, setValue] = React.useState("")
   const [recent] = React.useState(["Dog Food", "Cat Litter"])
+  const [suggestions, setSuggestions] = React.useState<string[]>(DEFAULT_SUGGESTIONS)
+  const [trending, setTrending] = React.useState<string[]>(DEFAULT_TRENDING)
+  const [loaded, setLoaded] = React.useState(false)
   const ref = React.useRef<HTMLDivElement>(null)
+  const debounceRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  function navigateToSearch(term: string) {
+    const trimmed = term.trim()
+    if (!trimmed) return
+    setOpen(false)
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`)
+  }
+
+  // Close dropdown when clicking outside the search container
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (ref.current && !ref.current.contains(event.target as Node)) {
@@ -58,6 +72,38 @@ export function SearchBar() {
     }
     document.addEventListener("mousedown", handleClickOutside)
     return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
+
+  // Lazy-load dynamic suggestions from database on first focus and on each query change
+  async function loadSuggestions(query?: string) {
+    try {
+      const url = query
+        ? `/api/search/suggestions?q=${encodeURIComponent(query)}`
+        : "/api/search/suggestions"
+      const res = await fetch(url)
+      if (res.ok) {
+        const data = await res.json()
+        if (data.suggestions && data.suggestions.length > 0) {
+          setSuggestions(data.suggestions)
+          if (!query) setTrending(data.suggestions.slice(0, 10))
+        }
+      }
+    } catch {
+      // Fallback to defaults if fetch fails
+    }
+  }
+
+  // First focus loads the unfiltered trending list once
+  async function loadSuggestionsOnce() {
+    if (loaded) return
+    setLoaded(true)
+    await loadSuggestions()
+  }
+
+  React.useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
   }, [])
 
   const filtered = suggestions.filter((s) =>
@@ -79,9 +125,21 @@ export function SearchBar() {
             value={value}
             onValueChange={(val) => {
               setValue(val)
-              setOpen(val.length > 0)
+              setOpen(true)
+              if (debounceRef.current) clearTimeout(debounceRef.current)
+              if (val.trim()) {
+                debounceRef.current = setTimeout(() => void loadSuggestions(val.trim()), 1000)
+              }
             }}
-            onFocus={() => setOpen(true)}
+            onFocus={() => {
+              setOpen(true)
+              void loadSuggestionsOnce()
+            }}
+            onKeyDown={(e: React.KeyboardEvent) => {
+              if (e.key === "Enter" && value.trim()) {
+                navigateToSearch(value)
+              }
+            }}
             className="h-10 flex-1 bg-transparent text-sm text-primary-foreground placeholder:text-primary-foreground/50 outline-none border-none focus:outline-none focus:ring-0"
           />
           {value && (
@@ -90,6 +148,7 @@ export function SearchBar() {
               size="icon"
               className="mr-1 size-7 rounded-full text-primary-foreground/50 hover:text-primary-foreground"
               onClick={() => {
+                if (debounceRef.current) clearTimeout(debounceRef.current)
                 setValue("")
                 setOpen(false)
               }}
@@ -125,9 +184,7 @@ export function SearchBar() {
                       <CommandItem
                         key={item}
                         value={item}
-                        onSelect={() => {
-                          setValue(item)
-                        }}
+                        onSelect={() => navigateToSearch(item)}
                         className="flex items-center gap-3 px-3 py-2.5 aria-selected:bg-muted/50"
                       >
                         <ClockIcon className="size-4 shrink-0 text-muted-foreground/40" />
@@ -152,9 +209,7 @@ export function SearchBar() {
                       <CommandItem
                         key={item}
                         value={item}
-                        onSelect={() => {
-                          setValue(item)
-                        }}
+                        onSelect={() => navigateToSearch(item)}
                         className="flex items-center gap-3 px-3 py-2.5 aria-selected:bg-muted/50"
                       >
                         <TrendingUpIcon className="size-4 shrink-0 text-primary/40" />
@@ -175,10 +230,7 @@ export function SearchBar() {
                       <CommandItem
                         key={suggestion}
                         value={suggestion}
-                        onSelect={() => {
-                          setOpen(false)
-                          setValue("")
-                        }}
+                        onSelect={() => navigateToSearch(suggestion)}
                         className="flex items-center gap-3 px-3 py-2.5 aria-selected:bg-muted/50"
                       >
                         <SearchIcon className="size-4 shrink-0 text-muted-foreground/40" />

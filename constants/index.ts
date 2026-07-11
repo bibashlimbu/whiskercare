@@ -1,5 +1,5 @@
 import { AdminSidebarData } from "@/types"
-import { FileText, HeadphonesIcon, LayoutDashboard, LogInIcon, PieChart, TruckIcon, UserIcon } from "lucide-react"
+import { Building2Icon, FileText, HeartIcon, LayoutDashboard, LayersIcon, LogInIcon, PackageIcon, PieChart, TruckIcon, UserIcon } from "lucide-react"
 
 export const ADMIN_DASHBOARD_DATA: AdminSidebarData = {
     dashboard: [
@@ -24,13 +24,40 @@ export const ADMIN_DASHBOARD_DATA: AdminSidebarData = {
                     title: "Hero Section",
                     url: "/admin/hero-section"
                 },
+                {
+                    title: "Hot Picks",
+                    url: "/admin/hot-picks"
+                },
+                {
+                    title: "Landing Sections",
+                    url: "/admin/landing-sections"
+                },
             ]
+        },
+    ],
+    catalog: [
+        {
+            title: "Products",
+            url: "/admin/products",
+            icon: PackageIcon,
+        },
+        {
+            title: "Categories",
+            url: "/admin/categories",
+            icon: LayersIcon,
+        },
+        {
+            title: "Brands",
+            url: "/admin/brands",
+            icon: Building2Icon,
         },
     ],
 }
 
 export const actionLinks = [
     { label: "Track Delivery", icon: TruckIcon, href: "/track-delivery" },
-    { label: "Contact Us", icon: HeadphonesIcon, href: "/contact" },
+    { label: "Wishlist", icon: HeartIcon, href: "/user/wishlist" },
     { label: "Login", icon: LogInIcon, href: "/login" },
 ]
+
+export const BASE_UPLOAD_DIR = "public/upload"

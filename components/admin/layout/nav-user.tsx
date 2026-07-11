@@ -41,7 +41,7 @@ export function NavUser({
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push("/login")
+          router.push("/")
         },
         onError: (error) => {
           console.error("Logout failed:", error)

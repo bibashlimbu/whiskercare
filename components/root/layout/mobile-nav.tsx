@@ -6,12 +6,6 @@ import Image from "next/image"
 import {
   MenuIcon,
   ChevronRightIcon,
-  CatIcon,
-  DogIcon,
-  BirdIcon,
-  PillIcon,
-  PawPrintIcon,
-  StethoscopeIcon,
   SparklesIcon,
 } from "lucide-react"
 import {
@@ -24,19 +18,18 @@ import {
 } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { navItems } from "@/lib/navigation-data"
+import type { CategoryNode } from "@/db/query/category"
+import { buildNavItems } from "@/lib/navigation-data"
 
-const navIcons: Record<string, React.ElementType> = {
-  Cats: CatIcon,
-  Dogs: DogIcon,
-  Birds: BirdIcon,
-  Pharmacy: PillIcon,
-  "Shop by Breed": PawPrintIcon,
-  "Consult Vet": StethoscopeIcon,
+type MobileNavProps = {
+  categories: CategoryNode[]
 }
 
-export function MobileNav() {
+export function MobileNav({ categories }: MobileNavProps) {
+  const navItems = React.useMemo(() => {
+    const items = buildNavItems(categories)
+    return [{ label: "Shop", href: "/shop" }, ...items]
+  }, [categories])
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -66,15 +59,9 @@ export function MobileNav() {
         </SheetHeader>
         <div className="flex flex-col overflow-y-auto pb-8">
           {navItems.map((item) => {
-            const Icon = navIcons[item.label]
             return item.columns ? (
               <div key={item.label} className="border-b border-border">
                 <div className="flex items-center gap-3 px-4 pt-4 pb-1.5">
-                  {Icon && (
-                    <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10">
-                      <Icon className="size-3.5 text-primary" />
-                    </div>
-                  )}
                   <Link
                     href={item.href}
                     className="font-heading text-sm font-bold text-foreground"
@@ -139,11 +126,6 @@ export function MobileNav() {
                     href={item.href}
                     className="flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted/50 hover:text-foreground"
                   >
-                    {Icon && (
-                      <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10">
-                        <Icon className="size-3.5 text-primary" />
-                      </div>
-                    )}
                     <span className="flex-1">{item.label}</span>
                     <ChevronRightIcon className="size-4 text-muted-foreground/40" />
                   </Link>

@@ -1,7 +1,40 @@
+import type { CategoryNode } from "@/db/query/category"
+
 export interface NavLink {
   label: string
   href: string
   isNew?: boolean
+}
+
+export function buildNavItems(nodes: CategoryNode[]): NavItem[] {
+  return nodes.map((node) => {
+    const item: NavItem = {
+      label: node.name,
+      href: `/shop?category=${node.slug}`,
+    }
+
+    if (node.children.length > 0) {
+      item.columns = node.children.map((child) => ({
+        title: child.name,
+        links: child.children.length > 0
+          ? child.children.map((grandchild) => ({
+            label: grandchild.name,
+            href: `/shop?category=${grandchild.slug}`,
+          }))
+          : [{ label: `All ${child.name}`, href: `/shop?category=${child.slug}` }],
+      }))
+    }
+
+    if (node.description || node.image) {
+      item.featured = {
+        title: `Everything for Your ${node.name}`,
+        href: `/shop?category=${node.slug}`,
+        description: node.description || `Shop all ${node.name.toLowerCase()} products.`,
+      }
+    }
+
+    return item
+  })
 }
 
 export interface NavColumn {

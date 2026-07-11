@@ -4,6 +4,7 @@ import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { WishlistProvider } from "@/components/root/wishlist-context";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -33,8 +34,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col light bg-secondary">
         <TooltipProvider>
-          {children}
-          <Toaster position="top-center" richColors />
+          <WishlistProvider>
+            {children}
+            <Toaster position="top-center" richColors />
+          </WishlistProvider>
         </TooltipProvider>
       </body>
     </html >

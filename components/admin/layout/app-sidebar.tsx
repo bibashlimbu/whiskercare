@@ -39,6 +39,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavGroup label="Applications" items={ADMIN_DASHBOARD_DATA.dashboard} />
         <NavGroup label="Pages" items={ADMIN_DASHBOARD_DATA.pages} />
+        <NavGroup label="Catalog" items={ADMIN_DASHBOARD_DATA.catalog} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

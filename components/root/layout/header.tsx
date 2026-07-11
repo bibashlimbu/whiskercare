@@ -6,14 +6,7 @@ import { usePathname } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
 import {
   UserIcon,
-  ShoppingCartIcon,
   ChevronRightIcon,
-  CatIcon,
-  DogIcon,
-  BirdIcon,
-  PillIcon,
-  PawPrintIcon,
-  StethoscopeIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,44 +31,39 @@ import {
   NavigationMenuTrigger,
   NavigationMenuLink,
 } from "@/components/ui/navigation-menu"
+import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui"
 import { SearchBar } from "../search-bar"
+import { CartDrawerTrigger } from "../cart-drawer"
+import { WishlistBadgeButton } from "../wishlist-badge-button"
 import { MobileNav } from "./mobile-nav"
-import { navItems, type NavItem } from "@/lib/navigation-data"
 import Logo from "@/components/logo"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { actionLinks } from "@/constants"
 import { authClient } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
+import type { CategoryNode } from "@/db/query/category"
+import { buildNavItems, type NavItem } from "@/lib/navigation-data"
 
-const navIcons: Record<string, React.ElementType> = {
-  Cats: CatIcon,
-  Dogs: DogIcon,
-  Birds: BirdIcon,
-  Pharmacy: PillIcon,
-  "Shop by Breed": PawPrintIcon,
-  "Consult Vet": StethoscopeIcon,
-}
+const MAX_NAV_DROPDOWN_COLUMNS = 6
 
 function NavLinkItem({ item }: { item: NavItem }) {
   const pathname = usePathname()
   const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
-  const Icon = navIcons[item.label]
 
   if (!item.columns) {
     return (
       <NavigationMenuItem>
-        <NavigationMenuLink asChild active={isActive}>
+        <NavigationMenuPrimitive.Link asChild active={isActive}>
           <Link
             href={item.href}
-            className={`relative inline-flex h-10 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors [&_svg]:size-4 ${isActive
+            className={`relative inline-flex h-10 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors ${isActive
               ? "text-primary-foreground after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:bg-primary-foreground after:rounded-full"
               : "text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground"
               }`}
           >
-            {Icon && <Icon />}
             {item.label}
           </Link>
-        </NavigationMenuLink>
+        </NavigationMenuPrimitive.Link>
       </NavigationMenuItem>
     )
   }
@@ -84,21 +72,17 @@ function NavLinkItem({ item }: { item: NavItem }) {
     <NavigationMenuItem>
       <NavigationMenuTrigger
         variant="header"
-        className={`relative h-10 gap-1.5 rounded-md px-3 text-sm font-medium transition-colors [&_svg]:size-4 ${isActive
+        className={`relative h-10 rounded-md px-3 text-sm font-medium transition-colors ${isActive
           ? "text-primary-foreground after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:bg-primary-foreground after:rounded-full"
           : "text-primary-foreground/80"
           }`}
       >
-        {Icon && <Icon />}
         {item.label}
       </NavigationMenuTrigger>
       <NavigationMenuContent>
         <div className="flex p-0">
           {item.featured && (
             <div className="flex w-56 flex-col justify-center gap-2 bg-muted/30 p-5">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10">
-                {Icon && <Icon className="size-5 text-primary" />}
-              </div>
               <p className="font-heading text-sm font-bold text-foreground">
                 {item.featured.title}
               </p>
@@ -115,7 +99,7 @@ function NavLinkItem({ item }: { item: NavItem }) {
             </div>
           )}
           <div className="flex gap-0">
-            {item.columns?.map((column, ci) => (
+            {item.columns?.slice(0, MAX_NAV_DROPDOWN_COLUMNS).map((column, ci) => (
               <React.Fragment key={column.title}>
                 {ci > 0 && <div className="my-5 w-px bg-border" />}
                 <div className="min-w-44 px-5 py-4">
@@ -171,7 +155,7 @@ function UserAvatarMenu({
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push("/login")
+          router.push("/")
         },
         onError: (error) => {
           console.error("Logout failed:", error)
@@ -241,9 +225,21 @@ function UserAvatarMenu({
   )
 }
 
-export function Header() {
-  const cartCount = 0
+type HeaderProps = {
+  categories?: CategoryNode[]
+}
+
+export function Header({ categories = [] }: HeaderProps) {
   const { data: session } = useSession()
+  const mounted = React.useSyncExternalStore(
+    () => () => { },
+    () => true,
+    () => false,
+  )
+  const navItems = React.useMemo(() => {
+    const items = buildNavItems(categories)
+    return [{ label: "Shop", href: "/shop" }, ...items]
+  }, [categories])
 
   return (
     <header className="sticky top-0 z-50 bg-primary text-primary-foreground shadow-sm">
@@ -251,7 +247,7 @@ export function Header() {
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 md:gap-6 md:py-3">
         <div className="flex items-center gap-2 md:gap-3">
-          <MobileNav />
+          <MobileNav categories={categories} />
           <Logo />
         </div>
 
@@ -260,8 +256,38 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-0.5 md:gap-1">
-          {actionLinks.map(({ label, icon: Icon, href }) =>
-            label === "Login" && session?.user ? (
+          {actionLinks.slice(0, -1).map(({ label, icon: Icon, href }) => {
+            if (label === "Wishlist") {
+              return <WishlistBadgeButton key="wishlist" />
+            }
+            return (
+              <Tooltip key={label}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    asChild
+                    className="text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"
+                  >
+                    <Link href={href}>
+                      <Icon className="size-6 md:size-6" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{label}</p>
+                </TooltipContent>
+              </Tooltip>
+            )
+          })}
+
+          <CartDrawerTrigger />
+
+          {(() => {
+            const loginLink = actionLinks.find((l) => l.label === "Login")
+            if (!loginLink) return null
+            const { label, icon: Icon, href } = loginLink
+            return mounted && session?.user ? (
               <UserAvatarMenu
                 key="user-menu"
                 name={session.user.name || "Account"}
@@ -287,25 +313,7 @@ export function Header() {
                 </TooltipContent>
               </Tooltip>
             )
-          )}
-
-          <Button
-            variant="ghost"
-            size="lg"
-            asChild
-            className="relative text-primary-foreground/70 hover:bg-white/15 hover:text-primary-foreground"
-          >
-            <Link href="/cart">
-              <ShoppingCartIcon className="size-4 md:size-5" />
-              <Badge
-                variant="default"
-                className={`absolute -top-1.5 -right-1.5 flex size-4.5 items-center justify-center rounded-full p-0 text-[9px] font-bold leading-none ${cartCount > 0 ? "" : "hidden"}`}
-              >
-                {cartCount}
-              </Badge>
-              <span className="sr-only">Cart</span>
-            </Link>
-          </Button>
+          })()}
         </div>
       </div>
 

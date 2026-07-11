@@ -4,7 +4,18 @@ import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
-export const signIn = async ({ email, password }: { email: string; password: string }) => {
+const isSafeRedirect = (value: string | null | undefined) =>
+  !!value && value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")
+
+export const signIn = async ({
+  email,
+  password,
+  redirectTo,
+}: {
+  email: string
+  password: string
+  redirectTo?: string | null
+}) => {
   let response: Awaited<ReturnType<typeof auth.api.signInEmail>>
 
   try {
@@ -20,5 +31,10 @@ export const signIn = async ({ email, password }: { email: string; password: str
   }
 
   const role = (response.user as { role?: string }).role || "user"
+
+  if (isSafeRedirect(redirectTo) && redirectTo) {
+    redirect(redirectTo)
+  }
+
   redirect(role === "admin" ? "/admin/dashboard" : "/user/dashboard")
 }

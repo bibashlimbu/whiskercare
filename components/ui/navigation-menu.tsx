@@ -64,7 +64,7 @@ const navigationMenuTriggerStyle = cva(
     variants: {
       variant: {
         default: "hover:bg-muted focus:bg-muted data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted data-open:bg-muted/50 data-open:hover:bg-muted data-open:focus:bg-muted",
-        header: "hover:bg-white/10 hover:text-primary-foreground focus:bg-white/10 focus:text-primary-foreground data-open:bg-white/10 data-open:text-primary-foreground data-popup-open:bg-white/10 data-popup-open:text-primary-foreground data-[state=open]:bg-white/10 data-[state=open]:text-primary-foreground",
+        header: "hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground data-open:bg-primary data-open:text-primary-foreground data-popup-open:bg-primary data-popup-open:text-primary-foreground data-[state=open]:bg-primary data-[state=open]:text-primary-foreground",
       }
     },
     defaultVariants: {

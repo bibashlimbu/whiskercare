@@ -5,15 +5,127 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1782383517115,
-      "tag": "0000_orange_maddog",
+      "when": 1782564263897,
+      "tag": "0000_blue_chronomancer",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1782389468679,
-      "tag": "0001_nappy_la_nuit",
+      "when": 1782721739350,
+      "tag": "0001_reflective_ultron",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782729278898,
+      "tag": "0002_lethal_killer_shrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1782729390536,
+      "tag": "0003_far_hercules",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1782806164566,
+      "tag": "0004_greedy_onslaught",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1782814098432,
+      "tag": "0005_abnormal_drax",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782986249216,
+      "tag": "0006_low_ultimatum",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1783060116781,
+      "tag": "0007_powerful_changeling",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1783065290386,
+      "tag": "0008_light_sheva_callister",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1783092731553,
+      "tag": "0009_oval_nebula",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1783164926833,
+      "tag": "0010_sweet_dracula",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1783440000000,
+      "tag": "0011_search_trgm",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1783493443810,
+      "tag": "0012_dark_omega_flight",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1783579656011,
+      "tag": "0013_large_nova",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1783663333244,
+      "tag": "0014_reflective_kinsey_walden",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1783682307139,
+      "tag": "0015_flippant_rogue",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1783690862747,
+      "tag": "0016_steep_ultimo",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1783744954276,
+      "tag": "0017_purple_valkyrie",
       "breakpoints": true
     }
   ]
