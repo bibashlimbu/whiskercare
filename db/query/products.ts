@@ -104,6 +104,161 @@ export async function getProducts() {
   })) satisfies ProductRow[]
 }
 
+export async function getProductsManager({
+  search,
+  categoryId,
+  brandId,
+  status,
+  minPrice,
+  maxPrice,
+  stockStatus,
+  page = 1,
+  pageSize = 10,
+}: {
+  search?: string
+  categoryId?: string
+  brandId?: string
+  status?: "all" | "active" | "inactive"
+  minPrice?: number
+  maxPrice?: number
+  stockStatus?: "in_stock" | "out_of_stock"
+  page?: number
+  pageSize?: number
+} = {}) {
+  const conditions: SQL[] = []
+
+  if (status === "active") {
+    conditions.push(eq(product.isActive, true))
+  } else if (status === "inactive") {
+    conditions.push(eq(product.isActive, false))
+  }
+
+  if (brandId) {
+    conditions.push(eq(product.brandId, brandId))
+  }
+
+  if (categoryId) {
+    const descendantIds = await getCategoryIdDescendantIds(categoryId)
+    if (descendantIds.length === 0) {
+      conditions.push(sql`1 = 0`)
+    } else {
+      conditions.push(
+        inArray(
+          product.id,
+          db
+            .select({ productId: productCategory.productId })
+            .from(productCategory)
+            .where(inArray(productCategory.categoryId, descendantIds)),
+        ),
+      )
+    }
+  }
+
+  if (search) {
+    conditions.push(ilike(product.name, "%" + search + "%"))
+  }
+
+  if (minPrice !== undefined) {
+    conditions.push(
+      exists(
+        db
+          .select()
+          .from(productVariant)
+          .where(
+            and(
+              eq(productVariant.productId, product.id),
+              eq(productVariant.isActive, true),
+              gte(sql`COALESCE(${productVariant.salePrice}, ${productVariant.price})::numeric`, String(minPrice)),
+            ),
+          ),
+      ),
+    )
+  }
+
+  if (maxPrice !== undefined) {
+    conditions.push(
+      exists(
+        db
+          .select()
+          .from(productVariant)
+          .where(
+            and(
+              eq(productVariant.productId, product.id),
+              eq(productVariant.isActive, true),
+              lte(sql`COALESCE(${productVariant.salePrice}, ${productVariant.price})::numeric`, String(maxPrice)),
+            ),
+          ),
+      ),
+    )
+  }
+
+  if (stockStatus === "in_stock") {
+    conditions.push(
+      exists(
+        db
+          .select()
+          .from(productVariant)
+          .where(
+            and(eq(productVariant.productId, product.id), eq(productVariant.isActive, true), gt(productVariant.stockQuantity, 0)),
+          ),
+      ),
+    )
+  } else if (stockStatus === "out_of_stock") {
+    conditions.push(
+      not(
+        exists(
+          db
+            .select()
+            .from(productVariant)
+            .where(
+              and(eq(productVariant.productId, product.id), eq(productVariant.isActive, true), gt(productVariant.stockQuantity, 0)),
+            ),
+        ),
+      ),
+    )
+  }
+
+  const whereClause = conditions.length ? and(...conditions) : undefined
+
+  const totalResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(product)
+    .where(whereClause)
+
+  const total = Number(totalResult[0].count)
+  const totalPages = Math.ceil(total / pageSize)
+  const safePage = totalPages > 0 ? Math.min(Math.max(page, 1), totalPages) : 1
+  const offset = (safePage - 1) * pageSize
+
+  const rows = await db
+    .select({
+      ...productWithRelations,
+      primaryImage: productImage.url,
+      minPrice: minPriceExpr,
+      minSalePrice: minSalePriceExpr,
+      avgRating: avgRatingExpr,
+      reviewCount: reviewCountExpr,
+    })
+    .from(product)
+    .leftJoin(brand, eq(product.brandId, brand.id))
+    .leftJoin(productImage, and(eq(productImage.productId, product.id), eq(productImage.isPrimary, true)))
+    .where(whereClause)
+    .orderBy(desc(product.createdAt))
+    .limit(pageSize)
+    .offset(offset)
+
+  return {
+    products: rows.map((row) => ({
+      ...row,
+      primaryImage: row.primaryImage ?? null,
+    })) satisfies ProductRow[],
+    total,
+    totalPages,
+    page: safePage,
+    pageSize,
+  }
+}
+
 export async function getProductById(id: string) {
   const [row] = await db
     .select({
@@ -240,6 +395,39 @@ async function getCategorySlugDescendantIds(slug: string): Promise<string[]> {
   }
 
   return ids
+}
+
+async function getCategoryIdDescendantIds(id: string): Promise<string[]> {
+  const [start] = await db
+    .select({ id: category.id })
+    .from(category)
+    .where(eq(category.id, id))
+    .limit(1)
+
+  if (!start) return []
+
+  const all = await db
+    .select({ id: category.id, parentId: category.parentId })
+    .from(category)
+
+  const childrenByParent = new Map<string | null, string[]>()
+  for (const row of all) {
+    const arr = childrenByParent.get(row.parentId) ?? []
+    arr.push(row.id)
+    childrenByParent.set(row.parentId, arr)
+  }
+
+  const result: string[] = []
+  const stack = [start.id]
+  while (stack.length > 0) {
+    const current = stack.pop()!
+    result.push(current)
+    for (const childId of childrenByParent.get(current) ?? []) {
+      stack.push(childId)
+    }
+  }
+
+  return result
 }
 
 export async function getFilteredProducts(params: ProductFilterParams) {

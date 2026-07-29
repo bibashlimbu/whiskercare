@@ -4,26 +4,16 @@ import * as React from "react"
 import { Cat } from "lucide-react"
 
 import { NavGroup } from "@/components/admin/layout/nav-group"
-import { NavUser } from "@/components/admin/layout/nav-user"
+
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { ADMIN_DASHBOARD_DATA } from "@/constants"
-import { useSession } from "@/lib/auth-client"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { data: session } = useSession()
-
-  const user = {
-    name: session?.user?.name || "Admin User",
-    email: session?.user?.email || "admin@example.com",
-    avatar: session?.user?.image || "/avatars/avatar.jpg"
-  }
-
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -40,10 +30,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavGroup label="Applications" items={ADMIN_DASHBOARD_DATA.dashboard} />
         <NavGroup label="Pages" items={ADMIN_DASHBOARD_DATA.pages} />
         <NavGroup label="Catalog" items={ADMIN_DASHBOARD_DATA.catalog} />
+        <NavGroup label="Services Booking" items={ADMIN_DASHBOARD_DATA.booking} />
+        <NavGroup label="Orders" items={ADMIN_DASHBOARD_DATA.orders} />
+        <NavGroup label="Marketing" items={ADMIN_DASHBOARD_DATA.marketing} />
       </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={user} />
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

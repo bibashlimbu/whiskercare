@@ -1,11 +1,11 @@
 import { Suspense } from "react"
 import { Header } from "@/components/root/layout/header";
 import { CartProvider } from "@/components/root/cart-context";
-import { getActiveCategoryTree } from "@/db/query/category";
+import { getPublicNavigation } from "@/db/query/navigation";
 
-async function HeaderWithCategories() {
-    const categories = await getActiveCategoryTree();
-    return <Header categories={categories} />;
+async function HeaderWithNav() {
+    const navItems = await getPublicNavigation();
+    return <Header navItems={navItems} />;
 }
 
 function HeaderFallback() {
@@ -31,7 +31,7 @@ export default async function FrontendLayout({
     return (
         <CartProvider>
             <Suspense fallback={<HeaderFallback />}>
-                <HeaderWithCategories />
+                <HeaderWithNav />
             </Suspense>
             <main className="flex-1">{children}</main>
         </CartProvider>

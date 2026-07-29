@@ -41,13 +41,14 @@ export const db = drizzle({
 
 ### Cached Queries (`db/query/`)
 - All read queries use `"use cache"` directive with `cacheLife(...)` + `cacheTag(...)`
-- Cache tags: `"products"`, `"categories"`, `"brands"`, `"reviews"`, `"wishlist-<userId>"`, `"orders-<userId>"`, `"carousel"`
+- Cache tags: `"products"`, `"categories"`, `"brands"`, `"reviews"`, `"wishlist-<userId>"`, `"orders-<userId>"`, `"carousel"`, `"navigation"`, `"landing-sections"`
+- Booking/admin queries (`getBookingsForAdmin`, `getOpenSlots`, `getOpenSlotsForBooking`) are intentionally **uncached** — they must reflect real-time slot/booking state (fresh reads, no staleness)
 - Admin mutations call `revalidatePath(...)` + `revalidateTag(tag, "max")` after every write
-- Export typed row types (e.g., `ProductRow`, `CategoryNode`)
+- Export typed row types (e.g., `ProductRow`, `CategoryNode`, `ServiceRow`, `BookingSlotRow`, `AdminBookingRow`)
 
 ### Migrations
 - Auto-generated via `drizzle-kit generate`, applied via `drizzle-kit migrate` or `psql`
-- 13 migrations applied (0000–0013)
+- 29 migrations applied (0000–0028), all deployed, including the services/booking domain (0019 services, 0020 slots+blackouts, 0021 booking+payment, 0022 availability overrides, 0023 refundStatus + paymentMode widening, 0024 slotGenerationRun table, 0025 booking manageToken + confirmationCode, 0026 paymentModeChoice, 0027 rateLimitEntry, 0028 reminderSentAt + reminderEmailRun). Note: 0028 was applied manually via `psql -f` because the `_journal.json` listed it but the `__drizzle_migrations` table had not recorded it (journal/DB hash mismatch).
 
 ## UI — shadcn/ui (radix-nova style)
 
@@ -133,8 +134,18 @@ const form = useForm<FormValues>({
 - File: `lib/email.ts`
 - Lazy `getTransporter()` — creates SMTP transport on first call
 - `secure: true` when `SMTP_PORT === "465"`
-- Exports `sendEmail({ to, subject, text })` — plain text only
+- Exports `sendEmail({ to, subject, text, html? })` — plain text with optional HTML
 - Called by Better Auth's `emailOTP` plugin callback
+- Promotional blast: `lib/email/promotional.ts` — `sendPromotionalEmailToOptedInUsers()` — single JOIN query, sequential per-recipient try/catch, logs to `promotional_email_log`
+
+## Payments — Gateway Seam (eSewa, simulated mode)
+
+- `lib/payments/gateway.ts` — `PaymentGateway` interface: `initiatePayment(input)`, `verifyPayment(input)`, `refundPayment(input)`; `InitiatePaymentResult` union with `mode: "redirect" | "client_secret"`.
+- `lib/payments/esewa-gateway.ts` — `EsewaGateway` implements the interface. HMAC-SHA256 signature generation for the eSewa v2 API. `refundPayment` is a **stub** (`{ success: false }`) — non-success refunds surface as `pending_manual` booking status for manual admin resolution.
+- `lib/payments/get-gateway.ts` — `getActivePaymentGateway()` reads `PAYMENT_GATEWAY` env (`"esewa"` default).
+- **Simulated mode**: when `ESEWA_MERCHANT_CODE`/`ESEWA_SECRET_KEY` are empty, the gateway runs credential-less — `initiatePayment` returns a result that redirects the customer to `/consult-vet/payment/[transactionRef]`, where `handleEsewaBookingCallback` completes the booking. Real eSewa redirect + `api/bookings/esewa/callback` webhook path exists for production.
+- `booking.transactionRef` is plain text (no FK) — matches the existing no-`transaction`-table reality.
+- All booking flows resolve ownership server-side (`initiateBooking` never trusts a client `userId`); payment status is the single source of truth for "paid" (`paymentStatus === "success"`).
 
 ## Images — Upload (no third-party library)
 

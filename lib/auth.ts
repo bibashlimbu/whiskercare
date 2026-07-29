@@ -1,10 +1,12 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import * as schema from "@/db/schema";
 import { sendEmail } from "./email";
+import { cartMergePlugin } from "./auth-plugins/cart-merge";
 
 function getSubject(type: string) {
     const labels: Record<string, string> = {
@@ -37,6 +39,9 @@ export const auth = betterAuth({
             overrideUserInfoOnSignIn: true,
         },
     },
+    session: {
+        freshAge: 86400,
+    },
     user: {
         additionalFields: {
             role: {
@@ -44,6 +49,45 @@ export const auth = betterAuth({
                 required: true,
                 defaultValue: "user",
                 input: false,
+            },
+        },
+        deleteUser: {
+            enabled: true,
+            beforeDelete: async (user) => {
+                try {
+                    const accounts = await db
+                        .select({ providerId: schema.account.providerId })
+                        .from(schema.account)
+                        .where(eq(schema.account.userId, user.id))
+                    const hasPassword = accounts.some(
+                        (a) => a.providerId === "credential"
+                    )
+                    if (!hasPassword) {
+                        console.warn(
+                            `[account-deletion] OAuth-fallback (session freshness only, no live re-auth): user=${user.id}, email=${user.email}`
+                        )
+                    }
+                } catch (e) {
+                    console.error(`[account-deletion] Failed to check accounts for user=${user.id}:`, e)
+                }
+
+                try {
+                    await db
+                        .update(schema.order)
+                        .set({ guestName: user.name, guestEmail: user.email })
+                        .where(eq(schema.order.userId, user.id))
+                } catch (e) {
+                    console.error(`[account-deletion] Failed to snapshot orders for user=${user.id}:`, e)
+                }
+
+                try {
+                    await db
+                        .update(schema.booking)
+                        .set({ guestName: user.name, guestEmail: user.email })
+                        .where(eq(schema.booking.userId, user.id))
+                } catch (e) {
+                    console.error(`[account-deletion] Failed to snapshot bookings for user=${user.id}:`, e)
+                }
             },
         },
     },
@@ -69,6 +113,7 @@ export const auth = betterAuth({
                 });
             },
         }),
+        cartMergePlugin,
         nextCookies(),
     ],
 });

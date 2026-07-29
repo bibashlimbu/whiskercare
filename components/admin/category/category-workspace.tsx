@@ -10,6 +10,7 @@ import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Pagination } from "@/components/ui/pagination"
 import { Separator } from "@/components/ui/separator"
 import {
   Dialog,
@@ -47,9 +48,13 @@ type CategoryFormValues = z.infer<typeof categorySchema>
 
 type CategoryWorkspaceProps = {
   tree: CategoryNode[]
+  page: number
+  totalPages: number
+  totalActive: number
+  totalAll: number
 }
 
-export function CategoryWorkspace({ tree }: CategoryWorkspaceProps) {
+export function CategoryWorkspace({ tree, page, totalPages, totalActive, totalAll }: CategoryWorkspaceProps) {
   const router = useRouter()
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryNode | null>(null)
@@ -79,6 +84,10 @@ export function CategoryWorkspace({ tree }: CategoryWorkspaceProps) {
   const selectCategory = useCallback((category: CategoryNode) => {
     setSelectedCategory(category)
   }, [])
+
+  const goToPage = (p: number) => {
+    router.push(`/admin/categories?page=${p}`)
+  }
 
   const handleSelect = (category: CategoryNode) => {
     selectCategory(category)
@@ -214,11 +223,6 @@ export function CategoryWorkspace({ tree }: CategoryWorkspaceProps) {
     })
   }
 
-  const countActive = (nodes: CategoryNode[]): number =>
-    nodes.reduce((sum, node) => sum + (node.isActive ? 1 : 0) + countActive(node.children), 0)
-  const totalCategories = (nodes: CategoryNode[]): number =>
-    nodes.reduce((sum, node) => sum + 1 + totalCategories(node.children), 0)
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -238,42 +242,45 @@ export function CategoryWorkspace({ tree }: CategoryWorkspaceProps) {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <Card className="h-fit">
-          <CardHeader className="border-b border-border">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <CardTitle className="text-base">Category tree</CardTitle>
-                <p className="text-sm text-muted-foreground">Select a category to edit its details.</p>
+        <div className="flex flex-col gap-4">
+          <Card className="h-fit">
+            <CardHeader className="border-b border-border">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base">Category tree</CardTitle>
+                  <p className="text-sm text-muted-foreground">Select a category to edit its details.</p>
+                </div>
               </div>
-            </div>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4 p-4">
-            <CategoryTree
-              nodes={tree}
-              selectedId={selectedCategory?.id}
-              onSelect={handleSelect}
-              onEdit={(category) => {
-                selectCategory(category)
-              }}
-              onAddChild={(parent) => openCreate(parent)}
-              onDelete={(category) => {
-                setDeleteTarget(category)
-              }}
-              onToggleActive={handleToggleActive}
-            />
-            <Separator />
-            <div className="grid grid-cols-2 gap-3 text-center text-sm">
-              <div className="rounded-lg border border-border p-3">
-                <p className="text-muted-foreground">Active</p>
-                <p className="mt-1 font-semibold text-foreground">{countActive(tree)}</p>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4 p-4">
+              <CategoryTree
+                nodes={tree}
+                selectedId={selectedCategory?.id}
+                onSelect={handleSelect}
+                onEdit={(category) => {
+                  selectCategory(category)
+                }}
+                onAddChild={(parent) => openCreate(parent)}
+                onDelete={(category) => {
+                  setDeleteTarget(category)
+                }}
+                onToggleActive={handleToggleActive}
+              />
+              <Separator />
+              <div className="grid grid-cols-2 gap-3 text-center text-sm">
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-muted-foreground">Active</p>
+                  <p className="mt-1 font-semibold text-foreground">{totalActive}</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-muted-foreground">Total</p>
+                  <p className="mt-1 font-semibold text-foreground">{totalAll}</p>
+                </div>
               </div>
-              <div className="rounded-lg border border-border p-3">
-                <p className="text-muted-foreground">Total</p>
-                <p className="mt-1 font-semibold text-foreground">{totalCategories(tree)}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+          <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />
+        </div>
 
         <div className="flex flex-col gap-6">
           {selectedCategory ? (

@@ -28,11 +28,12 @@ type ProductImageGalleryProps = {
   images: ProductImage[]
   productName: string
   productId: string
+  selectedVariantId?: string | null
   hasSale: boolean
   discountPercent: number
 }
 
-export function ProductImageGallery({ images, productName, productId, hasSale, discountPercent }: ProductImageGalleryProps) {
+export function ProductImageGallery({ images, productName, productId, selectedVariantId, hasSale, discountPercent }: ProductImageGalleryProps) {
   const [api, setApi] = useState<CarouselApi | null>(null)
   const [selectedIndex, setSelectedIndex] = useState(0)
 
@@ -60,6 +61,7 @@ export function ProductImageGallery({ images, productName, productId, hasSale, d
       <div className="relative">
         <WishlistToggleButton
           productId={productId}
+          variantId={selectedVariantId}
           variant="overlay"
           className="absolute right-3 top-3 z-10"
         />

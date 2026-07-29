@@ -1,0 +1,26 @@
+# Scheduled slot generation for WhiskerCare Hub services booking.
+# Fires daily at 00:17 UTC (off-peak minute, avoids the :00 UTC stampede).
+# The 30-day generation window means a single missed day never empties availability.
+#
+# Required repo secrets:
+#   APP_URL      — deployed base URL, e.g. https://whiskercare.example.com
+#   CRON_SECRET  — must match the app's CRON_SECRET env var
+#
+# workflow_dispatch is included so this can be triggered manually for testing.
+
+name: Slot Generation (Daily)
+
+on:
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger slot generation
+        run: |
+          curl -f -X GET \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/generate-slots"

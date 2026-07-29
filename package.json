@@ -13,7 +13,9 @@
     "db:studio": "drizzle-kit studio",
     "db:seed:admin": "tsx ./db/seed/admin-seed.ts",
     "db:seed:categories": "tsx ./db/seed/category-seed.ts",
-    "db:seed:products": "tsx ./db/seed/category-seed.ts && tsx ./db/seed/product-seed.ts && tsx ./db/seed/review-seed.ts"
+    "db:seed:products": "tsx ./db/seed/category-seed.ts && tsx ./db/seed/product-seed.ts && tsx ./db/seed/review-seed.ts",
+    "db:seed:nav": "tsx ./db/seed/nav-item-seed.ts",
+    "cron:slots": "node scripts/trigger-slot-generation.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

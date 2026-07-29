@@ -73,13 +73,13 @@ app/
 - Auth pages wrapped in `Suspense` for `useSearchParams()`
 
 ### Database (Drizzle ORM + PostgreSQL)
-- **18 tables** across 4 schema files: auth (4), product (6), cart/order (4), hero carousel (4) + wishlist (1)
+- **37 tables** (as of July 29, 2026) across schema files: auth (4: user, session, account, verification), product (6: category, brand, product, productVariant, productImage, productCategory), cart/order (4: cart, cartItem, order, orderItem), hero carousel (2: heroCarousel, heroCarouselSlide), wishlist (1: wishlistItem), review (1: review), navigation (1: navItem), hot-pick (1: hotPick), landing-section (3: landingSection, landingSectionProduct, landingSectionRule), recently-viewed (1: recentlyViewed), services/booking (12: service, provider, providerService, availabilityTemplate, availabilityOverride, providerBlackout, bookingSlot, booking, paymentTransaction, slotGenerationRun, reminderEmailRun, rateLimitEntry), promotional-email (1: promotionalEmailLog)
 - **pg_trgm extension** with GIN index on `product.name` for performant search (`ILIKE '%term%'` via index scan)
 - Product domain: `product`, `product_variant`, `product_image`, `product_category`, `category`, `brand`
 - Cart/order domain: `cart`, `cart_item`, `order`, `order_item`
 - Pricing model: **variant-first** — `product_variant` holds price, salePrice, stock, weight, description; product holds only `currency`
 - Cart: guest via localStorage, user via DB, merged on login
-- Migrations: `0000`–`0008` applied (`0008_light_sheva_callister.sql` — composite FK on productImage)
+- Migrations: `0000`–`0033` applied (through `0033_promotional_email_log.sql` — `promotional_email_log` table; note 0028 and 0033 were applied manually via `psql -f` due to journal/DB hash mismatch and TTY requirement respectively)
 - SSL configurable via `DB_SSL` env var
 
 ### UI System
@@ -105,7 +105,7 @@ app/
 - Unknown/undefined role → redirects to `/login` (prevents infinite loop)
 - Wrong role: admin on `/user/*` → `/admin`, user on `/admin/*` → `/user`
 
-## Current State (as of 2026-07-08)
+## Current State (as of 2026-07-14)
 
 ### ✅ Complete
 - Next.js 16 + MCP devtools configured
@@ -141,13 +141,15 @@ app/
 - **Cart quantity bug fixes** — Fixed `getDbCart` missing `cartId` filter (root cause of +1-every-add), changed `syncGuestCartWithDb` from merge to replace (prevents doubling on logout→login), added logout persistence (saves DB cart items to guest cart on logout), created unique index on `(cartId, productId, variantId)` in DB
 - **Wishlist badge** — New `WishlistBadgeButton` component in header showing wishlist item count, matching cart badge pattern
 - **`createCategory showOnHome` fix** — Added missing `showOnHome` field to INSERT values in `createCategory` server action
-- **Shared navigation logic** — `buildNavItems` extracted to `lib/navigation-data.ts`, used by both header and mobile nav
+- **DB-backed navigation** — Admin-managed `nav_item` table replaces `lib/navigation-data.ts`; `getPublicNavigation()` serves cached `PublicNavItem[]` to header + mobile-nav
 - **Seed real product data** — 20 products across Dogs/Cats food/treats/toys with ~50 variants, 6 brands, placeholder SVGs, Tiptap HTML content
 - **Registration page** — Branded split-layout signup at `/signup` with react-hook-form + Zod validation, PasswordStrength meter, email availability check (disposable/invalid detection via GitHub blocklist + DNS-over-HTTPS), Google (redirectTo-aware) + disabled Facebook OAuth, Suspense-wrapped
 - **Email verification (OTP)** — Nodemailer transporter (`lib/email.ts`), `emailOTP` plugin with 5-min expiry, 6-digit code input page at `/verify-email` with paste/auto-submit/resend cooldown
 - **Auth hardening** — Rate limiting (Better Auth built-in, production-only), disposable email blocklist (live GitHub fetch + npm fallback), DNS-over-HTTPS domain validation, password strength meter (5 rules)
 - **RedirectTo flow** — All auth pages preserve `?redirectTo` param for post-login/verify navigation; validated as safe relative path before use
 - **Logout redirect** — Redirects to home page (`/`) instead of `/login`
+- **Promotional email blast system** — Admin compose UI at `/admin/marketing` with Tiptap rich-text editor, recipient preview, confirm-dialog send, per-recipient error isolation, send-history log table with success/failure badges
+- **Admin NavUser moved to header** — User avatar moved from sidebar footer (`<SidebarFooter>`) to right end of admin header; avatar shows first-letter initial on `bg-primary` fallback; same dropdown items retained (Account, Billing, Notifications, Logout)
 
 ### ✅ Complete (Search)
 - **Search results page** — `/search?q=...` with `generateMetadata` for SEO, Suspense skeleton fallback, server component using `getFilteredProducts({ search })` for RSC-powered initial fetch
@@ -159,25 +161,40 @@ app/
 - **Search text persistence** — Input text preserved after navigating to search results page (no `setValue("")` on navigation)
 - **Recently Viewed section** — Logged-in users see up to 10 most-recently-viewed products on the landing page (after hero, before Hot Picks); non-blocking upsert on product view; guests see nothing; reuses `LandingSectionCarousel` for rendering
 
+### ✅ Complete (Services Booking — Stages 1–4 + Hardening)
+- **Service/provider/availability schema + admin CRUD** — `service`, `provider`, `providerService`, `availabilityTemplate` tables; split-view admin workspaces for services + providers; `requireAdmin()`-guarded actions
+- **Slot generation + blackouts** — `bookingSlot`, `providerBlackout`; `lib/services/generate-slots.ts` (30-day local-time generation, idempotent `onConflictDoNothing`, blackout blocking); admin Open Slots preview + Blackout CRUD; bounded recurrence via `validFrom`/`validUntil` + `availability_override` one-off dates
+- **Customer booking flow + payment seam** — `booking`, `paymentTransaction`; `PaymentGateway` interface + `EsewaGateway` (simulated fallback mode); guest + logged-in booking; `consult-vet` route group (service list → provider/slot → details → confirmation → payment); atomic conditional slot claim; lazy 15-min hold expiry
+- **Admin bookings dashboard** — `booking.refundStatus`; `getBookingsForAdmin` (server-side paginated/filtered/`desc(createdAt)`); cancel/complete/delete/refund-resolve actions; bookings workspace (filters, icon actions, `ConfirmDeleteDialog`, `Pagination`)
+- **"Pay Now" bug fix** — `bookingLoggedInSchema` for logged-in users (resolver swaps on `isGuest`) so submit no longer silently blocked
+- **"Both" payment mode** — `service.paymentMode` ∈ `upfront | pay_later | both`; customer chooses Pay now / Pay at appointment; all paid-detection uses `paymentStatus === "success"`
+- **Consult-vet skeleton loaders** — `ConsultVetSkeleton` / `BookServiceSkeleton` / `BookSlotSkeleton` (server-component, layout-matching) replace "Loading…" text on all three consult-vet pages
+- **Expired-slot fix** — `MIN_BOOKING_LEAD_MINUTES = 30` shared constant; `gt(startsAt, earliestBookable)` in both `getOpenSlots` (admin) and `getOpenSlotsForBooking` (customer); admin historical views untouched
+- **Landing sections + Recently Viewed** — homepage-managed section rows + per-user recently-viewed rail
+- **Admin pagination + server-side filters** — products/brands/categories managers paginated + filtered via SQL
+- **Customer self-service** — manage-token + reference-code lookup, cancel (2h lead-time guard), reschedule (customer + admin); confirmation/reminder emails
+- **Appointment reminder emails** — daily cron (`/api/cron/send-reminders`, GitHub Actions 02:15 UTC) emails next-day bookings, idempotent via `reminder_sent_at`
+- **Template-edit regeneration safety** — pre-save warning on schedule edits + explicit `reconcileSlotsForProvider` action (deletes stale unbooked, inserts fresh, never touches booked; surfaces stale booked for review)
+
 ### ⏳ In Progress / Gaps
-- **No services booking UI** — "Consult Vet" nav item has no page
-- **Admin dashboard empty** — Placeholder only
-- **User dashboard template** — Copied from shadcn example, not real
-- **Auth not in public header** — Login button doesn't check session
-- **NavUser disabled in admin sidebar** — Commented out
+- **Provider booking dashboard** — providers cannot yet view their own bookings
+- **Admin dashboard empty** — `app/admin/dashboard` still a placeholder (no analytics)
+- **User dashboard template** — Copied from shadcn example, not fully real
+- **Auth not surfaced everywhere** — Login button checks session (header avatar dropdown works), but some surfaces still generic
 
 ## Next Priorities (from progress-tracker.md)
-1. Build services booking system (Consult Vet, grooming)
-2. Admin dashboard with analytics
-3. (fix pre-existing) `actions/check-email.ts` — `domainHasMailServer` fails closed on DNS errors; `require()` breaks ESM runtime
+1. Admin dashboard with analytics
+2. (fix pre-existing) `actions/check-email.ts` — `domainHasMailServer` fails closed on DNS errors; `require()` breaks ESM runtime
+3. P4 Footer, P5 Forgot password, P6 User account pages
 
 ## Environment Variables (`.env`)
 ```
 DATABASE_URL=postgresql://...
 BETTER_AUTH_SECRET=...
 BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
+GOOGLE_CLIENT_SECRET=
 ADMIN_EMAIL=admin@whiskercare.com
 ADMIN_PASSWORD=...
 ADMIN_NAME=Admin User
@@ -187,6 +204,10 @@ SMTP_PORT=587
 SMTP_USER=...
 SMTP_PASSWORD=...
 SMTP_FROM=...
+PAYMENT_GATEWAY=esewa
+ESEWA_MERCHANT_CODE=
+ESEWA_SECRET_KEY=
+CRON_SECRET=... # random; must match GitHub Actions repo secret
 ```
 
 ## Scripts
@@ -201,6 +222,7 @@ SMTP_FROM=...
 "db:studio": "drizzle-kit studio"
 "db:seed:admin": "tsx ./db/seed/admin-seed.ts"
 "db:seed:categories": "tsx ./db/seed/category-seed.ts"
-"db:seed:products": "tsx ./db/seed/category-seed.ts && tsx ./db/seed/product-seed.ts"
+"db:seed:products": "tsx ./db/seed/product-seed.ts"
+"db:seed:nav": "tsx ./db/seed/nav-item-seed.ts"
 "seed:admin": "tsx ./db/seed/admin-seed.ts"
 ```

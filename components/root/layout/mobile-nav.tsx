@@ -6,7 +6,6 @@ import Image from "next/image"
 import {
   MenuIcon,
   ChevronRightIcon,
-  SparklesIcon,
 } from "lucide-react"
 import {
   Sheet,
@@ -18,18 +17,13 @@ import {
 } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import type { CategoryNode } from "@/db/query/category"
-import { buildNavItems } from "@/lib/navigation-data"
+import type { PublicNavItem } from "@/db/query/navigation"
 
 type MobileNavProps = {
-  categories: CategoryNode[]
+  navItems: PublicNavItem[]
 }
 
-export function MobileNav({ categories }: MobileNavProps) {
-  const navItems = React.useMemo(() => {
-    const items = buildNavItems(categories)
-    return [{ label: "Shop", href: "/shop" }, ...items]
-  }, [categories])
+export function MobileNav({ navItems }: MobileNavProps) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -59,77 +53,69 @@ export function MobileNav({ categories }: MobileNavProps) {
         </SheetHeader>
         <div className="flex flex-col overflow-y-auto pb-8">
           {navItems.map((item) => {
-            return item.columns ? (
-              <div key={item.label} className="border-b border-border">
-                <div className="flex items-center gap-3 px-4 pt-4 pb-1.5">
-                  <Link
-                    href={item.href}
-                    className="font-heading text-sm font-bold text-foreground"
-                  >
-                    {item.label}
-                  </Link>
-                </div>
-                {item.featured && (
+            if (item.columns.length === 0) {
+              const linkProps = item.external
+                ? { href: item.href, target: "_blank", rel: "noopener noreferrer" }
+                : { href: item.href }
+              return (
+                <div key={item.id} className="border-b border-border">
                   <SheetClose asChild>
                     <Link
-                      href={item.featured.href}
-                      className="mx-4 mb-2 flex items-center gap-3 rounded-lg bg-primary/5 px-3 py-2.5 transition-colors hover:bg-primary/10"
+                      {...linkProps}
+                      className="flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted/50 hover:text-foreground"
                     >
-                      <SparklesIcon className="size-4 shrink-0 text-primary" />
-                      <div>
-                        <p className="text-xs font-semibold text-primary">
-                          {item.featured.title}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">
-                          {item.featured.description}
-                        </p>
-                      </div>
-                      <ChevronRightIcon className="ml-auto size-4 shrink-0 text-primary/50" />
+                      <span className="flex-1">{item.label}</span>
+                      <ChevronRightIcon className="size-4 text-muted-foreground/40" />
                     </Link>
                   </SheetClose>
-                )}
+                </div>
+              )
+            }
+
+            return (
+              <div key={item.id} className="border-b border-border">
+                <div className="flex items-center gap-3 px-4 pt-4 pb-1.5">
+                  <span className="font-heading text-sm font-bold text-foreground">
+                    {item.label}
+                  </span>
+                </div>
                 <div className="flex flex-col px-4 pb-3">
                   {item.columns.map((column) => (
-                    <div key={column.title} className="py-1">
-                      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {column.title}
-                      </p>
+                    <div key={column.title || "ungrouped"} className="py-1">
+                      {column.title && (
+                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          {column.title}
+                        </p>
+                      )}
                       <div className="flex flex-col">
-                        {column.links.map((link) => (
-                          <SheetClose key={link.label} asChild>
-                            <Link
-                              href={link.href}
-                              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground"
-                            >
-                              <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/30" />
-                              <span className="flex-1">{link.label}</span>
-                              {link.isNew && (
-                                <Badge
-                                  variant="default"
-                                  className="h-4 rounded-full px-1.5 text-[8px] font-bold leading-none"
-                                >
-                                  NEW
-                                </Badge>
-                              )}
-                            </Link>
-                          </SheetClose>
-                        ))}
+                        {column.children.map((child) => {
+                          const linkProps = child.external
+                            ? { href: child.href, target: "_blank", rel: "noopener noreferrer" }
+                            : { href: child.href }
+                          return (
+                            <SheetClose key={child.id} asChild>
+                              <Link
+                                {...linkProps}
+                                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground"
+                              >
+                                <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/30" />
+                                <span className="flex-1">{child.label}</span>
+                                {child.badge && (
+                                  <Badge
+                                    variant="default"
+                                    className="h-4 rounded-full px-1.5 text-[8px] font-bold leading-none"
+                                  >
+                                    {child.badge}
+                                  </Badge>
+                                )}
+                              </Link>
+                            </SheetClose>
+                          )
+                        })}
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            ) : (
-              <div key={item.label} className="border-b border-border">
-                <SheetClose asChild>
-                  <Link
-                    href={item.href}
-                    className="flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted/50 hover:text-foreground"
-                  >
-                    <span className="flex-1">{item.label}</span>
-                    <ChevronRightIcon className="size-4 text-muted-foreground/40" />
-                  </Link>
-                </SheetClose>
               </div>
             )
           })}

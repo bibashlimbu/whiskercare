@@ -36,5 +36,5 @@ export const signIn = async ({
     redirect(redirectTo)
   }
 
-  redirect(role === "admin" ? "/admin/dashboard" : "/user/dashboard")
+  redirect(role === "admin" ? "/admin/dashboard" : "/")
 }

@@ -1,0 +1,26 @@
+# Scheduled appointment reminder emails for WhiskerCare Hub.
+# Fires daily at 02:15 UTC (≈ 08:00 Nepal GMT+5:45, one hour before business day).
+# Queries confirmed bookings starting tomorrow and sends reminder emails.
+#
+# Required repo secrets:
+#   APP_URL      — deployed base URL, e.g. https://whiskercare.example.com
+#   CRON_SECRET  — must match the app's CRON_SECRET env var
+#
+# workflow_dispatch is included so this can be triggered manually for testing.
+
+name: Appointment Reminders (Daily)
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger reminder emails
+        run: |
+          curl -f -X GET \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.APP_URL }}/api/cron/send-reminders"

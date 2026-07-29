@@ -729,7 +729,7 @@ export function ProductEditorPanel({
                       alt={img.alt ?? ""}
                       className="size-full object-cover"
                     />
-                    <div className="absolute inset-0 flex items-end justify-center gap-1 bg-black/0 p-1 transition-all group-hover:bg-black/40">
+                    <div className="absolute inset-0 flex items-end justify-center gap-1 bg-foreground/0 p-1 transition-all group-hover:bg-foreground/40">
                       {!img.isPrimary && (
                         <Button
                           size="icon"

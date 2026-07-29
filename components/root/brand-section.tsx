@@ -3,12 +3,12 @@ import { Building2Icon } from "lucide-react"
 import type { BrandRow } from "@/db/query/brands"
 
 const fallbackColors = [
-  "from-blue-500/10 to-blue-600/5",
-  "from-emerald-500/10 to-emerald-600/5",
-  "from-orange-500/10 to-orange-600/5",
-  "from-rose-500/10 to-rose-600/5",
-  "from-violet-500/10 to-violet-600/5",
-  "from-teal-500/10 to-teal-600/5",
+  "from-primary/10 to-primary/5",
+  "from-chart-2/10 to-chart-2/5",
+  "from-chart-3/10 to-chart-3/5",
+  "from-chart-4/10 to-chart-4/5",
+  "from-chart-5/10 to-chart-5/5",
+  "from-secondary/40 to-secondary/20",
 ]
 
 export function BrandSection({ brands }: { brands: BrandRow[] }) {

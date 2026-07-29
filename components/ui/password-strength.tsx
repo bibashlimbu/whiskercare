@@ -9,12 +9,12 @@ const requirements = [
 ] as const
 
 const strengthMap = [
-  { label: "Too weak", barColor: "bg-gray-300", textColor: "text-gray-500" },
-  { label: "Weak", barColor: "bg-red-500", textColor: "text-red-500" },
-  { label: "Fair", barColor: "bg-orange-500", textColor: "text-orange-500" },
-  { label: "Good", barColor: "bg-yellow-500", textColor: "text-yellow-600" },
-  { label: "Strong", barColor: "bg-lime-500", textColor: "text-lime-600" },
-  { label: "Very strong", barColor: "bg-green-500", textColor: "text-green-600" },
+  { label: "Too weak", barColor: "bg-muted", textColor: "text-muted-foreground" },
+  { label: "Weak", barColor: "bg-destructive", textColor: "text-destructive" },
+  { label: "Fair", barColor: "bg-primary/60", textColor: "text-primary" },
+  { label: "Good", barColor: "bg-primary/80", textColor: "text-primary" },
+  { label: "Strong", barColor: "bg-primary", textColor: "text-primary" },
+  { label: "Very strong", barColor: "bg-primary", textColor: "text-primary" },
 ] as const
 
 export function PasswordStrength({ password }: { password: string }) {
@@ -40,7 +40,7 @@ export function PasswordStrength({ password }: { password: string }) {
           return (
             <li key={req.label} className="flex items-center gap-2 text-xs">
               {isMet ? (
-                <Check className="size-3 shrink-0 text-green-500" />
+                <Check className="size-3 shrink-0 text-primary" />
               ) : (
                 <X className="size-3 shrink-0 text-muted-foreground/40" />
               )}

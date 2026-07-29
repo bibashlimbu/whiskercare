@@ -118,7 +118,6 @@ export const productVariant = pgTable(
   (table) => [
     index("productVariant_productId_idx").on(table.productId),
     index("productVariant_sortOrder_idx").on(table.sortOrder),
-    uniqueIndex("productVariant_id_productId_idx").on(table.id, table.productId),
   ],
 )
 
@@ -142,8 +141,8 @@ export const productImage = pgTable(
   },
   (table) => ({
     variantProductFk: foreignKey({
-      columns: [table.variantId, table.productId],
-      foreignColumns: [productVariant.id, productVariant.productId],
+      columns: [table.variantId],
+      foreignColumns: [productVariant.id],
     }).onDelete("cascade"),
     productImage_productId_idx: index("productImage_productId_idx").on(table.productId),
     productImage_variantId_idx: index("productImage_variantId_idx").on(table.variantId),

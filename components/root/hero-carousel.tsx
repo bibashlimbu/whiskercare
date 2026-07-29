@@ -132,7 +132,7 @@ export default function HeroCarousel({
                       <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 lg:p-8">
                         <div className="max-w-xl space-y-4">
                           {slide.eyebrow.trim() ? (
-                            <div className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-black/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/85 backdrop-blur-sm">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-foreground/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/85 backdrop-blur-sm">
                               {slide.eyebrow}
                             </div>
                           ) : null}
@@ -154,7 +154,7 @@ export default function HeroCarousel({
 
                           {slide.ctaLabel.trim() ? (
                             <div className="flex items-center gap-3">
-                              <Button asChild size="lg" className="shadow-md shadow-black/20">
+                              <Button asChild size="lg" className="shadow-md shadow-foreground/20">
                                 <Link href={slide.href}>{slide.ctaLabel}</Link>
                               </Button>
                             </div>
@@ -178,7 +178,7 @@ export default function HeroCarousel({
             size="icon"
             onClick={() => emblaApi?.scrollPrev()}
             className={cn(
-              "absolute left-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/40 text-primary-foreground shadow-sm backdrop-blur-sm transition-all hover:bg-black/60 active:scale-95 md:left-4 md:flex",
+              "absolute left-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-foreground/40 text-primary-foreground shadow-sm backdrop-blur-sm transition-all hover:bg-foreground/60 active:scale-95 md:left-4 md:flex",
               "md:opacity-0 md:group-hover:opacity-100"
             )}
             aria-label="Previous slide"
@@ -191,7 +191,7 @@ export default function HeroCarousel({
             size="icon"
             onClick={() => emblaApi?.scrollNext()}
             className={cn(
-              "absolute right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/40 text-primary-foreground shadow-sm backdrop-blur-sm transition-all hover:bg-black/60 active:scale-95 md:right-4 md:flex",
+              "absolute right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-foreground/40 text-primary-foreground shadow-sm backdrop-blur-sm transition-all hover:bg-foreground/60 active:scale-95 md:right-4 md:flex",
               "md:opacity-0 md:group-hover:opacity-100"
             )}
             aria-label="Next slide"

@@ -15,7 +15,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { productReviews, getRatingSummary, REVIEWS_SECTION_ID } from "@/lib/product-reviews-data"
+import { REVIEWS_SECTION_ID } from "@/lib/product-reviews-data"
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   INR: "₹",
@@ -50,9 +50,10 @@ type ProductDetailClientProps = {
   productDescription?: string | null
   productFeatures?: string | null
   productMoreInformation?: string | null
+  reviewSummary?: { count: number; average: number } | null
 }
 
-export function ProductDetailClient({ productId, variants, currency, onVariantChange, productDescription, productFeatures, productMoreInformation }: ProductDetailClientProps) {
+export function ProductDetailClient({ productId, variants, currency, onVariantChange, productDescription, productFeatures, productMoreInformation, reviewSummary }: ProductDetailClientProps) {
   const router = useRouter()
   const { addItem } = useCart()
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
@@ -85,14 +86,14 @@ export function ProductDetailClient({ productId, variants, currency, onVariantCh
     try {
       await addItem(productId, selectedVariant.id, quantity)
       toast.success("Added to cart")
-    } catch {
-      toast.error("Could not add to cart")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add to cart")
     } finally {
       processingRef.current = false
     }
   }
 
-  const handleBuyNow = async () => {
+  const handleBuyNow = () => {
     if (processingRef.current) return
     processingRef.current = true
 
@@ -108,22 +109,28 @@ export function ProductDetailClient({ productId, variants, currency, onVariantCh
       return
     }
 
-    try {
-      await addItem(productId, selectedVariant.id, quantity)
-      router.push("/checkout")
-    } catch {
-      toast.error("Could not proceed to checkout")
-    } finally {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxStock) {
+      toast.error("Invalid quantity")
       processingRef.current = false
+      return
     }
+
+    const params = new URLSearchParams({
+      mode: "buy-now",
+      productId,
+      variantId: selectedVariant.id,
+      quantity: String(quantity),
+    })
+    router.push(`/checkout?${params.toString()}`)
+    processingRef.current = false
   }
 
   return (
     <div className="flex flex-col gap-5">
       {/* Rating summary */}
       {(() => {
-        const { count, average } = getRatingSummary(productReviews)
-        if (count === 0) return null
+        if (!reviewSummary || reviewSummary.count === 0) return null
+        const { count, average } = reviewSummary
         return (
           <button
             type="button"
@@ -138,7 +145,7 @@ export function ProductDetailClient({ productId, variants, currency, onVariantCh
               {Array.from({ length: 5 }, (_, i) => (
                 <StarIcon
                   key={i}
-                  className={`size-4 ${i < Math.round(average) ? "fill-amber-400 text-amber-400" : "fill-muted-foreground/20 text-muted-foreground/20"}`}
+                  className={`size-4 ${i < Math.round(average) ? "fill-primary text-primary" : "fill-muted-foreground/20 text-muted-foreground/20"}`}
                 />
               ))}
             </div>

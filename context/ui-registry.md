@@ -13,8 +13,8 @@ Last updated: 2026-06-26
 
 ## Header (Primary Background)
 
-File: `components/root/header.tsx`
-Last updated: 2026-07-04
+File: `components/root/layout/header.tsx`
+Last updated: 2026-07-11
 
 | Property         | Class                                                                 |
 | ---------------- | --------------------------------------------------------------------- |
@@ -37,14 +37,17 @@ Last updated: 2026-07-04
 - The nav bar row is `hidden md:block` — mobile navigation is delegated entirely to the `MobileNav` slide-out sheet.
 - Active nav items get a bottom indicator bar (pseudo-element) rather than a background color change.
 - The mega-menu dropdown uses `bg-background` (light) — hover there uses `hover:bg-muted/50 hover:text-foreground`.
-- Nav items are now built dynamically from DB categories via `getCategoryTree()` — no static `nav-items` import or icon map.
-- Leaf subcategories render an "All {name}" fallback link when they have no grandchildren.
+- Nav items are now built dynamically from the database via `getPublicNavigation()` (DB-backed `nav_item` table with `columnGroup` for dropdown column grouping).
+- Items with no `columns` render as plain links. Items with `columns` render as dropdown triggers with multi-column mega-menu content.
+- External links open in a new tab (`target="_blank" rel="noopener noreferrer"`).
+- Badge pills render inline next to child labels (`Badge variant="secondary"`).
 - The Wishlist action link is rendered via `WishlistBadgeButton` (not the generic `actionLinks` mapping) — shows a live item count badge matching the cart badge pattern; SSR-safe via `useSyncExternalStore`.
+- Props changed from `categories?: CategoryNode[]` to `navItems?: PublicNavItem[]`.
 
 ## Header — Mega-Menu Dropdown
 
-File: `components/root/header.tsx`
-Last updated: 2026-06-24
+File: `components/root/layout/header.tsx`
+Last updated: 2026-07-11
 
 | Property         | Class                                              |
 | ---------------- | -------------------------------------------------- |
@@ -59,21 +62,23 @@ Last updated: 2026-06-24
 | Divider          | `w-px bg-border` (between columns)                 |
 
 **Pattern notes:**
-- Featured card area uses `bg-muted/30` with `text-foreground`/`text-muted-foreground` and a `text-primary` accent call-to-action.
-- Link groups have uppercase column titles: `text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground`.
-- NEW badges use `Badge variant="secondary"` with `rounded-full px-1.5 text-[9px]`.
+- Columns are now grouped by `columnGroup` field from the `nav_item` table — children with the same `columnGroup` value appear under one headed column.
+- Column headings use uppercase: `text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground`.
+- Badge pills render inline: `Badge variant="secondary"` with `rounded-full px-1.5 text-[9px]`.
+- External links open in new tab with `target="_blank" rel="noopener noreferrer"`.
+- Max 6 columns enforced via `MAX_NAV_DROPDOWN_COLUMNS = 6`.
 
 ## Header — Mobile Nav
 
-File: `components/root/mobile-nav.tsx`
-Last updated: 2026-06-28
+File: `components/root/layout/mobile-nav.tsx`
+Last updated: 2026-07-11
 
 | Property         | Class                                             |
 | ---------------- | ------------------------------------------------- |
 | Background       | `bg-background` (sheet)                           |
 | Border           | `border-b border-border` (item dividers)          |
 | Border radius    | `rounded-lg` (icon containers), `rounded-md` (links) |
-| Text — primary   | `text-foreground` (item labels), `text-primary` (featured) |
+| Text — primary   | `text-foreground` (item labels) |
 | Text — secondary | `text-foreground/80` (default link text)          |
 | Text — muted     | `text-muted-foreground` (column headings, descriptions) |
 | Spacing          | `px-4` items, `py-3.5` link rows                  |
@@ -82,11 +87,11 @@ Last updated: 2026-06-28
 
 **Pattern notes:**
 - Section headers for dropdown columns inside the sheet use `text-[11px] font-semibold uppercase tracking-wider text-muted-foreground`.
-- Featured items use a `bg-primary/5` card with `hover:bg-primary/10`.
 - Chevron icons are `text-muted-foreground/30` to `text-muted-foreground/40`.
 - Each nav item section is separated by `border-b border-border`.
-- Nav items built dynamically from `getCategoryTree()` via the same `buildNavItems()` function used by `header.tsx`. All dropdown links route to `/shop?category=<slug>` for category-filtered shop results.
-- Leaf subcategories get an "All {name}" fallback link so every subcategory appears in the mobile nav.
+- Nav items built dynamically from `PublicNavItem[]` (DB-backed via `getPublicNavigation()`). Props changed from `categories: CategoryNode[]` to `navItems: PublicNavItem[]`.
+- External links open in new tab. Badge pills render inline next to child labels.
+- Children are grouped by `columnGroup` from the nav_item table.
 
 ## Header — Search Bar
 
@@ -255,7 +260,7 @@ Last updated: 2026-07-07
 ## Header — User Avatar Dropdown
 
 File: `components/root/layout/header.tsx`
-Last updated: 2026-06-26
+Last updated: 2026-07-22
 
 | Property               | Class / Behavior                                                                 |
 | ---------------------- | --------------------------------------------------------------------------------- |
@@ -264,17 +269,26 @@ Last updated: 2026-06-26
 | Avatar image           | `AvatarImage` for user photo, `AvatarFallback` with `UserIcon`                    |
 | Menu width             | `w-64`                                                                            |
 | Menu background        | `bg-background` with `border-border` and `shadow-lg`                              |
+| Menu padding           | `p-1`                                                                             |
 | Menu text              | `text-foreground` primary, `text-muted-foreground` secondary                      |
-| Hover/open behavior     | Controlled `open` state with pointer enter/leave and focus/blur support          |
-| Menu sections          | User identity block, action group, separator, logout action                       |
-| Menu items             | `Manage Account`, `My Orders`, `My Wishlist`, `My Reviews`                        |
-| Logout action          | Calls `authClient.signOut()` then routes to `/` (home page)                        |
-| Interaction model      | Hover opens on desktop, click also opens via dropdown trigger                      |
+| Identity block         | `px-2 py-2` — name `text-sm font-semibold`, email `text-xs text-muted-foreground` |
+| Menu items             | Each `<DropdownMenuItem asChild>` wraps a `<Link>` with icon + label               |
+| Item icons             | `size-4` lucide icon preceding label text                                         |
+| Item spacing           | Default shadcn dropdown item padding (no custom override)                         |
+| Logout action          | `text-destructive focus:bg-destructive/10 focus:text-destructive`                 |
+| Logout flow            | Opens `ConfirmDialog` → `authClient.signOut()` → `router.push("/")`              |
+| Role-based items       | `role === "admin"` → Manage Account, Dashboard, Orders, Bookings, Products, Settings |
+| User items             | Manage Account, My Orders, My Wishlist, My Reviews                                 |
+| Admin icon set         | `UserIcon`, `LayoutDashboardIcon`, `ShoppingCartIcon`, `CalendarCheckIcon`, `PackageIcon`, `SettingsIcon` |
+| User icon set          | `UserIcon`, `ShoppingCartIcon`, `HeartIcon`, `StarIcon`                            |
 
 **Pattern notes:**
 - The avatar replaces the standalone login button only when a session exists.
-- The dropdown is controlled so it can stay open while the pointer moves from the avatar into the menu.
-- Logout reuses the existing Better Auth client pattern already used in the admin sidebar.
+- The dropdown is controlled (`open` state) so it can stay open while the pointer moves from the avatar into the menu.
+- Every menu item has a leading `size-4` lucide icon — no items are text-only.
+- Role is read from `session.user` at runtime via `(session.user as Record<string, unknown>).role` — Better Auth `additionalFields` are included in the session payload but TS types don't expose them.
+- Admin items link to `/admin/*` routes; user items link to `/user/*` routes.
+- Logout always shows at the bottom with destructive styling, separated by `<DropdownMenuSeparator />`.
 
 ## Admin Hero Section Workspace
 
@@ -441,7 +455,7 @@ Last updated: 2026-06-29
 ## Admin Category Workspace
 
 File: `components/admin/category/category-workspace.tsx`
-Last updated: 2026-06-29
+Last updated: 2026-07-11
 
 | Property               | Class / Behavior                                                     |
 | ---------------------- | -------------------------------------------------------------------- |
@@ -449,12 +463,15 @@ Last updated: 2026-06-29
 | Page header            | `h1 text-2xl font-semibold tracking-tight text-foreground` + `text-sm text-muted-foreground` |
 | Header actions         | `Button` with `PlusIcon` — "Add category"                            |
 | Split grid             | `xl:grid-cols-[380px_minmax(0,1fr)] gap-6` (matches hero section)   |
-| Left panel             | `Card` with tree + summary stats footer                              |
+| Left panel             | `div.flex.flex-col.gap-4` wrapping `Card` + `<Pagination>`          |
+| Tree card              | `h-fit` with tree + summary stats footer                             |
+| Summary stats          | `grid grid-cols-2 gap-3` — Active / Total (server-computed aggregates) |
+| Pagination             | `<Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />` below tree card |
 | Right panel            | `CategoryEditorPanel` when selected, empty state card otherwise      |
-| Summary stats          | `grid grid-cols-2 gap-3` — Active / Total counts                    |
 | Create dialog          | `DialogContent` with name, slug, description, active toggle fields  |
 | State management       | `useState` for selectedCategory + draft, `useTransition` for saving |
 | Empty state (right)    | "No category selected" prompt inside a Card                          |
+| Page navigation        | `router.push("/admin/categories?page=N")` — URL-driven, `searchParams` |
 
 **Pattern notes:**
 - Exactly mirrors `HeroSectionWorkspace` layout: top header row, split grid below, tree card on left, editor panel on right.
@@ -472,7 +489,7 @@ Last updated: 2026-06-29
 ## Admin Brand Workspace
 
 File: `components/admin/brands/brand-workspace.tsx`
-Last updated: 2026-06-28
+Last updated: 2026-07-11
 
 | Property               | Class / Behavior                                                     |
 | ---------------------- | -------------------------------------------------------------------- |
@@ -480,15 +497,18 @@ Last updated: 2026-06-28
 | Page header            | `h1 text-2xl font-semibold tracking-tight text-foreground` + `text-sm text-muted-foreground` |
 | Header actions         | `Button` with `PlusIcon` — "Add brand"                              |
 | Split grid             | `xl:grid-cols-[380px_minmax(0,1fr)] gap-6` (matches hero/category) |
-| Left panel             | `Card` with flat list, search, active count                         |
+| Left panel             | `div.flex.flex-col.gap-4` wrapping `Card` + `<Pagination>`          |
+| List card              | `h-fit` with `border-b border-border` header, `{total} total` count |
 | List row               | `rounded-lg border px-3 py-2.5` with `hover:bg-muted/30`           |
 | List row selected      | `border-primary/50 bg-muted/50`                                     |
 | List row text          | `text-sm font-medium` (name), `text-[11px] text-muted-foreground/60` (slug) |
+| Pagination             | `<Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />` below list card |
 | Right panel            | `BrandEditorPanel` when selected, empty state card otherwise        |
 | Create dialog          | `DialogContent` with name, slug, description, active toggle fields  |
 | State management       | `useState` for selectedBrand + draft, `useTransition` for saving    |
 | Empty state (right)    | "No brand selected" prompt inside a Card                            |
 | Active indicator       | `CircleCheckIcon size-3.5 text-primary` / `CircleXIcon size-3.5 text-muted-foreground/40` |
+| Page navigation        | `router.push("/admin/brands?page=N")` — URL-driven, `searchParams` |
 
 **Pattern notes:**
 - Exactly mirrors `CategoryWorkspace` and `HeroSectionWorkspace` layout: top header row, split grid below, list card on left, editor panel on right.
@@ -601,7 +621,267 @@ Last updated: 2026-07-09
 - "View all → /shop" always visible in header (separate purpose: full catalogue)
 - Initial data passed as server props; subsequent pages fetched client-side
 
-## Admin Hot Picks Workspace — Paginated Curated Table
+## Admin Navigation Workspace
+
+File: `components/admin/navigation/nav-workspace.tsx`
+Last updated: 2026-07-11
+
+| Property              | Class / Behavior                                                      |
+| --------------------- | --------------------------------------------------------------------- |
+| Layout                | Split-view: `xl:grid-cols-[380px_minmax(0,1fr)]` (same as Category Workspace) |
+| Left panel            | `Card` with expandable top-level items and nested children             |
+| Selected state        | `bg-primary/10 text-primary font-medium`                              |
+| Hover state           | `hover:bg-muted/50`                                                    |
+| Children              | Indented with `ml-7 border-l border-border pl-2`                      |
+| Child badges          | `Badge variant="outline"` for column group, `Badge variant="default"` for item badge |
+| Inactive indicator    | `EyeOffIcon size-3.5 text-muted-foreground/50`                        |
+| Empty state           | "No nav items yet" with `npm run db:seed:nav` code snippet             |
+| Delete dialog         | Raw `Dialog` (not `ConfirmDeleteDialog`) with fresh `countNavItemChildren` |
+| Link type icons       | `LayersIcon` (category), `LinkIcon` (page), `GlobeIcon` (external)   |
+
+**Pattern notes:**
+- Expand/collapse uses `Set<string>` state; selected item is `AdminNavItem | null`.
+- Delete dialog shows child count warning when top-level item has children (cascade delete).
+- Child items open via `editChildTarget` state (not by selecting the parent). `editingItem` is built from `editChildTarget.child` with `parentId` injected from parent — NOT from `editChildTarget.parent` which would show parent data.
+- **"Add item" button** is in the page header (top-right end of `justify-between` row). Opens `NavItemCreateDialog` with `parentId: null` (top-level). Auto-selects after creation.
+- **"Add sub-item" button** opens `NavItemCreateDialog` with `parentId: selectedItem.id` (child of current item).
+- `handleSaveItem` resolves target via `editChildTarget?.child.id ?? editTarget?.id ?? selectedItem?.id` (child id takes priority). After save, optimistic refresh sets `selectedItem`/`editChildTarget` from `result.navItem` and calls `router.refresh()`.
+- Active toggle is rendered inside `NavItemFormFields` when `isTopLevel` is true — not a separate action. Toggle + Save = full save via `handleSaveItem` → `updateNavItem`.
+
+## Admin Navigation Editor Panel
+
+File: `components/admin/navigation/nav-editor-panel.tsx`
+Last updated: 2026-07-11
+
+| Property              | Class / Behavior                                                      |
+| --------------------- | --------------------------------------------------------------------- |
+| Form library          | `react-hook-form` + `zodResolver(navItemSchema)` (same as all admin editors) |
+| Form fields           | Delegated to shared `<NavItemFormFields>` component                    |
+| Column group          | Text Input (always visible, groups children under a heading)           |
+| Badge                 | Text Input with `maxLength={20}`                                      |
+| Save button           | `Button` with `CheckIcon` + "Saving..." state                          |
+| Delete button         | `ConfirmDeleteDialog` with `Trash2Icon` + "text-destructive" ghost     |
+| Move up/down          | `Button variant="outline" size="icon"` with `ArrowUpIcon`/`ArrowDownIcon` |
+| Back button           | `Button variant="ghost" size="sm"` (visible when editing child items)  |
+
+**Pattern notes:**
+- Uses `FormProvider` from shadcn — no `<form>` element, no native submit interference.
+- All field rendering is delegated to `NavItemFormFields` (shared with create dialog).
+
+## Product Reviews Section
+
+File: `components/root/product-reviews-section.tsx`
+Last updated: 2026-07-29
+
+| Property               | Class / Behavior                                                      |
+| ---------------------- | --------------------------------------------------------------------- |
+| Component type         | `"use client"` — manages local pending review state                   |
+| Pending reviews        | `pendingReviews` state tracks newly created reviews not yet in server  |
+| Display merge          | Filters out pending IDs already present in server `reviews` prop       |
+| Summary merge          | Pending reviews' ratings are folded into `displaySummary`             |
+| handleRefresh          | Calls `router.refresh()` to re-fetch server data after save           |
+| handleCreated          | Appends to `pendingReviews` + sets `pendingUserReview`                |
+| Renders                | `<ProductReviews>` with merged `displaySummary`, `displayReviews`, `displayUserReview` |
+
+**Pattern notes:**
+- Server-passed `reviews` prop is memoized into `serverKeys` Set for O(1) dedup lookups.
+- Pending reviews that arrive on server (via refresh) naturally drop out of display because the server key now matches.
+- `handleRefresh` triggers `router.refresh()` which re-renders the parent server component, fetching fresh data.
+
+## Product Reviews (Display Component)
+
+File: `components/root/product-reviews.tsx`
+Last updated: 2026-07-29
+
+| Property               | Class / Behavior                                                      |
+| ---------------------- | --------------------------------------------------------------------- |
+| Component type         | Client component — renders review list + form                         |
+| Props                  | `productId`, `summary`, `reviews`, `userReview`, `canReview`, `onRefresh`, `onCreated` |
+| Empty state            | "No reviews yet. Be the first to share your thoughts!"                |
+| User review            | Shown as the first item in the list (via `ReviewForm` at top)         |
+| Review card            | Avatar initial, author name, relative date, star rating, title, body, images |
+
+**Pattern notes:**
+- `onRefresh` is called after any save operation to signal parent to re-fetch.
+- `onCreated` receives the new review item for optimistic insertion.
+- Images are rendered as `80px` thumbnails in a flex-wrap row.
+- Uses `REVIEWS_SECTION_ID` from `@/lib/product-reviews-data` for scroll anchoring.
+
+## Admin Navigation Form Fields
+
+File: `components/admin/navigation/nav-item-form-fields.tsx`
+Last updated: 2026-07-11
+
+| Property              | Class / Behavior                                                      |
+| --------------------- | --------------------------------------------------------------------- |
+| Shared component      | Used by both `NavEditorPanel` and `NavItemCreateDialog`                |
+| Props                 | `form: UseFormReturn`, `categories: CategoryFlat[]`, `isTopLevel: boolean` |
+| Fields                | label, linkType (with cross-field clearing), categoryId, customUrl, columnGroup, badge, isActive |
+| LinkType cross-field  | `onValueChange` clears incompatible field: category → clears `customUrl`; page/external → clears `categoryId` |
+| Active toggle         | Only shown when `isTopLevel` is true                                   |
+
+## Admin Navigation Create Dialog
+
+File: `components/admin/navigation/nav-item-create-dialog.tsx`
+Last updated: 2026-07-11
+
+| Property              | Class / Behavior                                                      |
+| --------------------- | --------------------------------------------------------------------- |
+| Triggered by          | "Add item" button (parentId: null) or "Add sub-item" button (parentId: selected item id) |
+| Form fields           | All fields via `<NavItemFormFields>` (label, linkType, category/url, columnGroup, badge, isActive) |
+| Form defaults         | label: "", linkType: "page", customUrl: "", columnGroup: "", badge: "", isActive: true |
+| Validation            | `navItemSchema` via `zodResolver` — shows inline `FormMessage` errors |
+| Actions               | "Add" (submit form → `createNavItem` → auto-select top-level / refresh for sub-item → close dialog) |
+| Cancel                | Closes dialog + resets form                                            |
+| Dialog                | shadcn `Dialog` with `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter` |
+
+## Admin Navigation Server Actions
+
+File: `actions/navigation.ts`
+Last updated: 2026-07-11
+
+| Property               | Behavior                                                             |
+| ---------------------- | -------------------------------------------------------------------- |
+| Auth guard             | `requireAdmin()` helper checks session role before every action      |
+| Create                 | `createNavItem(input)` — validates with `navItemSchema`; parent-level guard (max 1 level deep); position = max(siblings)+1 |
+| Update                 | `updateNavItem(id, input)` — merges with existing; full `navItemSchema.safeParse` on merged; server-side nulls irrelevant field by linkType. Child edits allowed (no `existing.parentId` guard) |
+| Delete                 | `deleteNavItem(id)` — cascades to children via FK `ON DELETE CASCADE` |
+| Reorder                | `reorderNavItems(parentId, orderedIds)` — `db.transaction`, scoped by `isNull(parentId)` for top-level |
+| Toggle active          | `toggleNavItemActive(id, isActive)` — flips only that row (children unaffected). No longer used directly by UI; active toggle is part of form save via `updateNavItem` |
+| Count children         | `countNavItemChildren(id)` — fresh count for delete confirmation dialog |
+| Revalidation           | `revalidateTag("navigation", "max")` after every mutation             |
+
+## Admin Navigation Seed
+
+File: `db/seed/nav-item-seed.ts`
+Last updated: 2026-07-11
+
+| Property               | Behavior                                                             |
+| ---------------------- | -------------------------------------------------------------------- |
+| Idempotent             | Checks `count()` on `nav_item` — skips if any rows exist             |
+| Source                 | Queries category tree from DB (not hardcoded)                         |
+| Structure              | "Shop" page item (position 0) + root categories as top-level category items |
+| Children               | Leaf sub-subcategories grouped by subcategory name as `columnGroup`; subcategories without leaves become self-link children |
+| Run command            | `npm run db:seed:nav`                                                 |
+
+## Admin Marketing Workspace
+
+File: `components/admin/marketing/marketing-workspace.tsx`
+Last updated: 2026-07-29
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page layout            | `space-y-6` (matches admin workspace pattern)                        |
+| Page header            | `text-2xl font-semibold tracking-tight`                              |
+| Compose card           | `Card` with `space-y-4` content — subject input + RichTextEditor     |
+| Rich text editor       | `<RichTextEditor>` with `min-h-48` (Tiptap, already registered)      |
+| Send bar               | `rounded-lg border bg-muted/30 p-4` — recipient count + Send button  |
+| Send button            | `ConfirmDialog` with `confirmVariant="default"` (not destructive)    |
+| Result card            | `flex flex-wrap gap-4` stat cards: green (`CheckCircle2`), red (`AlertCircle`), muted (`Send`) |
+| Stat card              | `rounded-lg border bg-card p-4` with icon + value + label            |
+| Stat value             | `text-2xl font-bold`                                                 |
+| Stat label             | `text-xs text-muted-foreground`                                      |
+| History card           | `Card` with `Table` — Sent At, Subject (truncated), Recipients, Succeeded, Failed |
+| History empty state    | `text-sm text-muted-foreground` centered                             |
+| Failure badge          | `Badge variant="outline" bg-red-50 text-red-700`                     |
+| Success badge          | `Badge variant="outline" bg-green-50 text-green-700`                 |
+| State management       | `useState` for subject/body/result, `useTransition` for send loading |
+| After send             | `toast.success()`, `router.refresh()`, clears form, shows result     |
+
+**Pattern notes:**
+- Compose + Result + History are stacked vertically (not split-view), matching the sequential workflow.
+- Send is guarded by `ConfirmDialog` with non-destructive styling — matches admin confirmation pattern but for non-delete actions.
+- Result stat cards use semantic colors: green for success, red only when failures > 0 (conditional render).
+- History table reuses the `Table` component with `truncate` on subject text and `whitespace-nowrap` on date column.
+- Badge colors for success/failure match the stat card semantics: green-50/700 for success, red-50/700 for failure.
+
+## Admin Header NavUser
+
+File: `components/admin/layout/nav-user.tsx`, `components/admin/layout/header.tsx`
+Last updated: 2026-07-29
+
+| Property               | Class / Behavior                                                      |
+| ---------------------- | --------------------------------------------------------------------- |
+| Component type         | `"use client"` — uses `useSession()` for user data                     |
+| Header layout          | `flex flex-1 items-center gap-2 px-4` — trigger, separator, breadcrumb, `ml-auto` pushes NavUser right |
+| Header bg              | `bg-sidebar` (matches sidebar color scheme)                           |
+| Avatar trigger         | `Button variant="ghost" size="icon"` with `h-8 w-8 rounded-full`      |
+| Avatar container       | `Avatar h-8 w-8`                                                      |
+| Avatar fallback        | `bg-primary text-primary-foreground` — first letter of user name (`charAt(0).toUpperCase()`) |
+| Dropdown side          | `side="bottom"` (opens downward from header)                          |
+| Dropdown items         | Same as sidebar variant: Upgrade to Pro, Account, Billing, Notifications, Logout |
+| Sidebar variant        | Wraps in `SidebarMenu`/`SidebarMenuButton`, shows name+email+chevron  |
+| Sidebar dropdown       | `side={isMobile ? "bottom" : "right"}` (opens to right on desktop)    |
+| ConfirmDialog          | `ConfirmDialog` with "Log out" on both variants                        |
+
+**Pattern notes:**
+- Two `variant` modes: `"header"` (avatar-only button) and `"sidebar"` (full-width row with name/email/chevron) — dropdown content is shared.
+- Avatar fallback styling (`bg-primary text-primary-foreground`) is consistent across both variants and the dropdown preview inside the menu.
+- The header variant has no sidebar dependency (`useSidebar()` only called in sidebar variant).
+- Logout flow unchanged: `authClient.signOut()` → `router.push("/")`.
+
+## Admin Data Table Pattern
+
+Files: `components/admin/bookings/bookings-workspace.tsx`, `components/admin/shipping/shipping-workspace.tsx`
+Last updated: 2026-07-22
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page layout            | `flex flex-col gap-6`                                                |
+| Page header            | `text-2xl font-semibold tracking-tight text-foreground` + `text-sm text-muted-foreground` |
+| Header actions         | `Button` with `PlusIcon` (icon + label pattern)                      |
+| Table card             | `rounded-xl border border-border bg-card p-6`                        |
+| Card header            | `flex items-center justify-between` — title/subtitle left, action right |
+| Card separator         | `<Separator className="my-4" />` between header and table            |
+| Table wrapper          | `overflow-x-auto`                                                    |
+| Table                  | `w-full text-sm`                                                     |
+| Table head row         | `border-b border-border bg-muted/30`                                 |
+| Table head cell        | `px-3 py-2 text-left font-medium text-muted-foreground` (last col: `text-right`) |
+| Table body row         | `border-b border-border last:border-0`                               |
+| Table body cell        | `px-3 py-2` (primary text: `text-foreground`, secondary: `text-muted-foreground`) |
+| Primary cell text      | `font-medium text-foreground`                                        |
+| Secondary cell text    | `text-muted-foreground` or `text-xs text-muted-foreground`           |
+| Status badge           | `Badge variant="default"` (active) / `variant="outline"` (inactive)  |
+| Action column          | `<div className="flex items-center justify-end gap-1">`              |
+| Action icon button     | `Button variant="ghost" size="icon"` with `size-4` lucide icon      |
+| Destructive action     | `Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"` |
+| Delete wrapper         | `<ConfirmDeleteDialog itemLabel="...">` wrapping the trash icon button |
+| Toggle action          | `Switch size="sm"` inline in action column                           |
+| Empty state            | `py-8 text-center text-sm text-muted-foreground`                     |
+| Pagination             | `<Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />` below table, inside the card, `mt-4` |
+| Pagination component   | `components/ui/pagination.tsx` — Previous/page numbers/Next, `size="sm"`, `min-w-9` on page buttons |
+| Page navigation        | URL-driven: `router.push("/admin/<section>?page=N")`                 |
+
+**Pattern notes:**
+- Every admin list page uses this same raw HTML `<table>` pattern — NOT TanStack Table or shadcn DataTable.
+- Table sits inside a `rounded-xl border border-border bg-card p-6` card container.
+- Separator divides the card header (title + action) from the table content.
+- All mutations use `router.refresh()` after server action — NOT `window.location.reload()`.
+- Delete always uses `ConfirmDeleteDialog` (shadcn Dialog), NOT `window.confirm()`.
+- Icon buttons use `variant="ghost" size="icon"` with `size-4` lucide icons — no text labels.
+- Destructive actions use `text-destructive hover:text-destructive` on the ghost button.
+- Pagination is server-side: page changes push URL params, server component re-fetches, workspace receives new props.
+
+## Admin Settings Card Pattern
+
+Files: `components/admin/shipping/shipping-workspace.tsx`
+Last updated: 2026-07-22
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Card container         | `rounded-xl border border-border bg-card p-6`                        |
+| Card title             | `text-lg font-semibold text-foreground`                              |
+| Card subtitle          | `mt-1 text-sm text-muted-foreground`                                 |
+| Form layout            | `mt-4 flex items-end gap-4`                                          |
+| Input wrapper          | `max-w-xs flex-1`                                                    |
+| Input label            | `text-sm font-medium text-foreground`                                |
+| Input                  | Standard shadcn `Input` with `mt-1`                                  |
+| Save button            | `Button` (default variant), disabled when no change or pending       |
+
+**Pattern notes:**
+- Settings cards sit above table cards in the same `flex flex-col gap-6` page layout.
+- Use `flex items-end gap-4` for inline save layout (input + button on same row).
+- Disabled state: `disabled={isPending || value === original}` — prevents redundant saves.
 
 File: `components/admin/hot-picks/hot-picks-workspace.tsx`
 Last updated: 2026-07-09
@@ -1027,13 +1307,14 @@ Last updated: 2026-06-29
 ## Product Detail Client (Variant Selector + Cart + Accordions)
 
 File: `components/root/product-detail-client.tsx`
-Last updated: 2026-07-04
+Last updated: 2026-07-17
 
 | Property               | Class / Behavior                                                     |
 | ---------------------- | -------------------------------------------------------------------- |
 | Variant buttons        | `rounded-lg border px-4 py-2 text-sm` with `border-primary bg-primary/10 font-medium text-primary` for selected |
 | Quantity stepper       | `rounded-lg border border-border` with `size-10` buttons and `MinusIcon`/`PlusIcon` |
-| Add to cart button     | `Button size="lg" rounded-full flex-1` with `ShoppingBagIcon` and total price |
+| Buy Now button         | `Button size="lg" rounded-full flex-1` primary (filled) — shows `Buy Now · ₹{total}` |
+| Add to cart button     | `Button variant="outline" size="lg" rounded-full flex-1` outline — `ShoppingBagIcon` + "Add to cart" |
 | Stock warning          | `text-xs text-destructive` — "Only N left in stock" or "Out of stock" |
 | Accordion container    | `space-y-2` below add-to-cart — `Accordion type="multiple"` with up to 3 items |
 | Accordion item         | `border rounded-xl px-5 py-1` with `AccordionTrigger` + `AccordionContent` |
@@ -1047,23 +1328,35 @@ Last updated: 2026-07-04
 - Description item is `defaultValue={["description"]}` (open by default when non-empty).
 - `type="multiple"` allows all three to be open simultaneously.
 - Prose styling uses the `proseClass` constant defined in this file — must match the editor's styling for consistent rendering.
-- Variant selection sets state locally; add-to-cart writes to localStorage (`cart` key) and dispatches `cart-updated` event.
+- Variant selection sets state locally; add-to-cart writes to DB via `useCart().addItem` (server action) — no localStorage.
+- Buy Now navigates to `/checkout?mode=buy-now&productId=...&variantId=...&quantity=...` — never touches the cart; server revalidates price/stock on checkout page.
 - Quantity cannot exceed `stockQuantity` when stock is tracked.
 - Cart data is merged on login via the cart provider (`CartProvider`).
 
 ## Cart Context (Provider)
 
 File: `components/root/cart-context.tsx`
-Last updated: 2026-06-29
+Last updated: 2026-07-17
 
 | Property               | Behavior                                                             |
 | ---------------------- | -------------------------------------------------------------------- |
-| Guest mode             | Reads/writes `localStorage("cart")` — stores `{ productId, variantId, quantity }[]` |
-| Logged-in mode         | Reads/writes DB via `actions/cart.ts` — `getDbCart`, `addToDbCart`, etc. |
-| Login merge            | On first login detection, calls `syncGuestCartWithDb()` then clears localStorage |
-| Events                 | Listens for `window "cart-updated"` custom event (for direct localStorage writes) |
-| Exposed values         | `items: CartItemDisplay[]`, `count: number`, `subtotal: number`, `isLoading: boolean` |
-| Exposed actions        | `addItem`, `updateQuantity`, `removeItem`, `clearCart`                |
+| Guest mode             | DB-backed via httpOnly cookie (`wch_guest_cart`) — server creates cart, writes cookie |
+| Logged-in mode         | DB-backed via session userId — server resolves identity from session |
+| Login merge            | On `user?.id` transition from null to real, calls `mergeGuestCart` server action (transactional) |
+| Auth plugin fallback   | `cartMergePlugin` in `lib/auth.ts` attempts merge on sign-in response hooks |
+| Identity resolution    | Server-side in `resolveIdentity()` — never trusts client userId |
+| Exposed values         | `items: CartWithItem[]`, `count: number`, `subtotal: number`, `isLoading: boolean` |
+| Exposed actions        | `addItem`, `updateQuantity`, `removeItem`, `clearCart`, `mergeGuestCart` |
+| Pricing                | Live from `productVariant.salePrice ?? productVariant.price` — no stored price on cart_item |
+| Invalidations          | Server actions call `revalidateTag("cart", "max")` and `revalidateTag("cart-<userId>", "max")` |
+
+**Pattern notes:**
+- No more localStorage — all cart state lives in the database for both guests and logged-in users.
+- Guest identity uses httpOnly cookie (`wch_guest_cart`) to prevent XSS theft.
+- Merge is transactional: reassigns guest cart to user if user has no existing cart, otherwise combines quantities for matching product+variant pairs.
+- Optimistic updates after server action resolves (not before) — rollback on error.
+- Cart drawer (`cart-drawer.tsx`) works unchanged — it reads from `useCart()` context.
+- Ownership verified on every mutation via `getCartItemOwner()` joining cart + cart_item.
 
 ## Cart Drawer
 
@@ -1175,40 +1468,221 @@ Last updated: 2026-07-04
 
 | Property               | Class / Behavior                                                     |
 | ---------------------- | -------------------------------------------------------------------- |
-| Container              | `mt-16` with `text-2xl font-bold tracking-tight` heading "Customer Reviews" |
-| Average rating badge   | `inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium` |
-| Star icons             | `size-4` `StarIcon` — filled (`text-yellow-500`) vs unfilled (`text-muted-foreground/30`) |
-| Review card            | `rounded-xl border p-5` with avatar, name, date, rating, title, body |
-| Avatar                 | `size-10 rounded-full bg-muted flex items-center justify-center text-sm font-medium` (initials) |
-| Review title           | `font-semibold`                                                      |
-| Review body            | `text-muted-foreground text-sm leading-relaxed`                     |
-| Review date            | `text-xs text-muted-foreground/60` — formatted as "MMMM d, yyyy" |
+| Container              | `scroll-mt-20` with `text-xl font-semibold tracking-tight text-foreground` heading "Customer Reviews" |
+| Average rating badge   | `rounded-full bg-muted px-3 py-1 text-sm` — `<StarRating>` + `text-muted-foreground` count |
+| Star icons             | `size-3.5` `StarIcon` — filled (`fill-primary text-primary`) vs unfilled (`fill-muted-foreground/20 text-muted-foreground/20`) |
+| Review card            | `rounded-lg border border-border bg-card p-4`                        |
+| Avatar                 | `size-8 rounded-full bg-primary/10 text-sm font-semibold text-primary` (initials) |
+| Review title           | `text-sm font-semibold text-foreground`                              |
+| Review body            | `text-sm leading-relaxed text-muted-foreground`                     |
+| Review date            | `text-xs text-muted-foreground` — relative format (Today, Yesterday, N days ago, months ago) |
+| Review photos          | `flex flex-wrap gap-2 mt-3` — `relative size-20 overflow-hidden rounded-lg border border-border` with `<Image fill>` |
+| Form condition         | Only renders when `canReview \|\| userReview` (purchased or editing existing) |
+| Props                  | `summary`, `reviews` (with images), `userReview` (with images), `canReview`, `onRefresh`, `onCreated` |
+| Empty state            | `py-8 text-center text-sm text-muted-foreground` — "No reviews yet. Be the first to share your thoughts!" |
 
 **Pattern notes:**
-- Server component — no client interactivity, no DB tables, no auth dependency.
-- Data is hardcoded mock data (3 dummy reviews) for UI scaffolding.
-- Star rating uses a `StarIcon` loop: filled for each point of rating, unfilled for the remainder (out of 5).
-- The average rating is displayed alongside a count badge like "4.3 (3 reviews)".
+- Server component — reads real data from DB via props, no direct DB calls.
+- Review photos display in a horizontal row below the review body when present.
+- Form rendering is gated by `canReview || userReview` — users who haven't completed an order for this product don't see the form.
 - Positioned below the accordion section and related products on the product detail page.
+
+## Product Reviews Section (Client Wrapper)
+
+File: `components/root/product-reviews-section.tsx`
+Last updated: 2026-07-26
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Component type         | `"use client"` — wraps `<ProductReviews>` for state management       |
+| State                  | `pendingReviews`, `pendingUserReview` — tracks locally added reviews |
+| Dedup strategy         | `id`-based `reviewKey(r) = r.id` via `useMemo` — filters duplicates  |
+| `handleCreated`        | Adds review to `pendingReviews` (optimistic, no server re-fetch)     |
+| `handleRefresh`        | No-op (intentionally empty — no `router.refresh()` to avoid Suspense unmount) |
+| Server action cache    | Uses `updateTag(tag)` (immediate expiry) not `revalidateTag(tag, "max")` |
+
+**Pattern notes:**
+- `router.refresh()` intentionally removed from `handleRefresh` — calling it would unmount the Suspense boundary, losing the pending state added by `handleCreated`.
+- Dedup is `id`-based, not content-based — `createReview` returns the real `reviewId` from the DB (not `crypto.randomUUID()`), so the optimistic entry matches the server entry exactly on next page load.
+- `updateTag(tag)` provides immediate cache expiry (no stale-while-revalidate window that could show stale data).
+
+## Review Form
+
+File: `components/root/review-form.tsx`
+Last updated: 2026-07-26
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Form container         | `flex flex-col gap-4 rounded-xl border border-border bg-card p-4`  |
+| Form library           | `useForm<ReviewFormValues>` + `zodResolver(reviewFormSchema)`        |
+| Form components        | shadcn `<Form>` / `<FormField>` / `<FormItem>` / `<FormLabel>` / `<FormControl>` / `<FormMessage>` |
+| Star picker            | Inline via `useWatch("rating")` — renders `StarIcon` buttons (`size-6`), selected= `fill-primary text-primary`, unselected= `fill-muted-foreground/20 text-muted-foreground/20 hover:fill-primary/50 hover:text-primary/50`, `onClick` calls `field.onChange(n)` |
+| Title field            | `<Input placeholder="Title of your review">`                        |
+| Body field             | `<Textarea placeholder="Write your review..." rows={4}>`            |
+| Image upload           | `<ReviewImageUpload>` component with `imageUrls` bound via `form.setValue` |
+| Submit button          | Shows `Spinner` during submit, disabled `isPending`                 |
+| Edit mode              | Pre-populates form fields from `existingReview` prop                |
+| Delete button          | `Button variant="destructive" size="sm"` with `Trash2Icon size-4` inside `<ConfirmDialog>` wrapper |
+| Delete callback        | `onDeleted` prop — calls `onDeleted ?? onSaved` after successful deletion |
+| Success state          | After create: "Review Submitted" with `CheckCircle2Icon` heading     |
+
+**Pattern notes:**
+- Uses `useWatch` instead of `form.watch` for RN — React Compiler flags `form.watch` as incompatible.
+- Star picker is rendered as a `<div className="flex gap-0.5">` of `<button type="button">` elements — not shadcn `<FormControl>` — since it's a custom widget.
+- `imageUrls` validation accepts relative paths (`/upload/...`) not just absolute URLs.
+
+## Review Image Upload
+
+File: `components/shared/review-image-upload.tsx`
+Last updated: 2026-07-26
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Component type         | `"use client"` — multi-image upload widget                           |
+| Max images             | 5                                                                    |
+| Upload trigger         | `Button variant="outline" size="sm"` with `PlusIcon` — only shown when `imageUrls.length < 5` |
+| Image preview          | `flex flex-wrap gap-2 mt-2` — each `relative size-20 rounded-lg overflow-hidden border` |
+| Remove button          | `absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full bg-foreground/80 text-background opacity-0 transition-opacity group-hover:opacity-100` with `XIcon size-3` |
+| Upload behavior        | Instant upload on file select (via `uploadImageAction`, subfolder `reviews`) |
+| Delete behavior        | Removes from local state + calls `deleteUploadedFile(url)` for disk cleanup |
+| Props                  | `imageUrls: string[]`, `onChange: (urls: string[]) => void`          |
+
+**Pattern notes:**
+- Reuses `lib/upload.ts` + `actions/upload.ts` for server-side file handling.
+- Files stored in `public/upload/reviews/` subfolder.
+- Removed files are deleted from disk immediately (not queued).
+- `onChange` is the integration point with `react-hook-form` (via `form.setValue("imageUrls", urls)`).
+
+## Order Confirmation Reviews
+
+File: `components/root/order-confirmation-reviews.tsx`
+Last updated: 2026-07-28
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Component type         | `"use client"` — per-product review cards on order confirmation page |
+| Props                  | `items: OrderItem[]`, `existingReviews: Record<string, ReviewEntry \| null>` |
+| State                  | `reviews` local state (initialized from `existingReviews`, updated instantly on mutations) |
+| Item row               | Each item renders either a review card (if review exists) or a "Write a Review" `Button` |
+| Review card            | Smaller than product page: inline star icons, title, body, images (up to 2), relative date |
+| Dialog                 | Opens with `ReviewForm` in create or edit mode — keyed by `dialogKeys` counter to force remount |
+| Success state          | After submission, dialog shows "Review Submitted" with `CheckCircle2Icon` |
+| Delete callback        | Removes review from local `reviews` state immediately via `onDeleted` prop |
+| Cross-page sync        | Uses `updateTag(tag)` (not `router.refresh()`) for data consistency |
+
+**Pattern notes:**
+- `dialogKeys` counter (`useState(0)`) incremented on each dialog open — forces `ReviewForm` to remount fresh, resetting form state cleanly.
+- Only renders when `order.status === "completed"` and user is logged in (server-side gate in the page component).
+- Local state provides instant reactivity — no loading spinners between action and display.
+
+## Wishlist Page (Pagination + Multi-Variant)
+
+File: `app/(root)/user/wishlist/page.tsx`
+Last updated: 2026-07-26
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page layout            | `flex flex-1 flex-col gap-6 p-4 pt-0` (matches user sidebar pages)   |
+| Heading                | `text-2xl font-bold tracking-tight` "My Wishlist" + count badge      |
+| Count badge            | `rounded-full bg-muted px-3 py-1 text-sm` — "{N} items" (sum of all variant array lengths) |
+| Paginated grid         | `grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4` — 5 items/page |
+| Pagination             | `<Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />` — server-side |
+| Empty state            | Centered card with `HeartIcon` placeholder, "Your wishlist is empty" heading, "Browse products" link |
+| Auto-navigate          | When last item on page is removed, navigates to previous page         |
+| Variant-aware          | `WishlistItemCard` shows saved variant price/name; "Add to Cart" uses `useCart().addItem` |
+| Header sync            | "Add to Cart" via `useCart().addItem` (not direct server action) — cart context re-fetches, badge updates |
+
+**Pattern notes:**
+- Server component accepts `searchParams`, parses `?page=N`.
+- Multi-variant context: `isInWishlist(productId, variantId?)` does exact match when variantId provided.
+- Removal is variant-specific (`onRemoved(productId, variantId)`).
+- Saved variant details displayed via `savedVariant` from `LEFT JOIN productVariant`.
+
+## User Reviews Page
+
+File: `app/(root)/user/reviews/page.tsx`
+Last updated: 2026-07-26
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page layout            | `flex flex-1 flex-col gap-6 p-4 pt-0` (matches user sidebar pages)   |
+| Heading                | `text-2xl font-bold tracking-tight` "My Reviews"                     |
+| Review card            | `rounded-xl border border-border p-4` with product image (size-16), rating, title, body, date |
+| Product image          | `size-16 shrink-0 rounded-lg overflow-hidden bg-muted` with `<img>` or `ImageIcon` fallback |
+| Product link           | `text-sm font-medium hover:underline` → `/products/{slug}#customer-reviews` |
+| Review photos          | `flex gap-2 mt-3` — same as product page review card                 |
+| Edit action            | `Button variant="outline" size="sm"` `PencilIcon` — links to product page anchor |
+| Delete action          | `Button variant="ghost" size="icon"` `Trash2Icon text-destructive` with `ConfirmDialog` |
+| Empty state            | `StarIcon` placeholder + "No reviews yet." + "Browse products" link   |
+
+## User Orders Page (Pagination)
+
+File: `components/user/order-page-client.tsx`, `app/(root)/user/orders/page.tsx`
+Last updated: 2026-07-26
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page layout            | `flex flex-1 flex-col gap-6 p-4 pt-0` (matches user sidebar pages)   |
+| Heading                | `text-2xl font-bold tracking-tight` "My Orders"                      |
+| Order card             | `rounded-xl border border-border bg-card p-4` — order number, date, status badge, item count, total |
+| Status badge           | `Badge variant={STATUS_VARIANT[status]}` — same variant map as admin |
+| Pagination             | `<Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />` — server-side, 5/page |
+| Empty state            | `ShoppingBagIcon` placeholder + "No orders yet." + "Start Shopping" link |
+| Suspense wrapper       | Page wraps in `<Suspense>` with `OrdersFallback` (pulse skeleton)    |
 
 ## Admin Product Workspace
 
 File: `components/admin/products/product-workspace.tsx`
-Last updated: 2026-07-04
+Last updated: 2026-07-11
 
 | Property               | Class / Behavior                                                     |
 | ---------------------- | -------------------------------------------------------------------- |
 | Page layout            | `flex flex-col gap-6` (matches admin workspace pattern)              |
 | Split grid             | `xl:grid-cols-[380px_minmax(0,1fr)] gap-6`                          |
-| Left panel             | `Card` with flat product list, search input, status badges           |
-| Product row            | `rounded-lg border px-3 py-2.5` with `hover:bg-muted/30`            |
+| Left panel             | `div.flex.flex-col.gap-4` wrapping filter Card + ProductList + `<Pagination>` |
+| Filter card            | `Card` above the list: name search + 4 selects + price range + clear button |
+| Filter — name input    | `Input` with `SearchIcon`, debounced 300ms, controlled from server prop |
+| Filter — selects       | `Select` for category/brand/status/stock — status "all" sentinel value, controlled |
+| Filter — price range   | Two `Input type="number"` (min/max), apply on blur + Enter key       |
+| Filter — clear button  | `Button variant="ghost" size="sm"` — "Clear all" with `XIcon`, removes all filter params |
+| List row               | `rounded-lg border px-3 py-2.5` with `hover:bg-muted/30`            |
 | Product row selected   | `border-primary/50 bg-muted/50`                                     |
-| List row text          | `text-sm font-medium` (name), `text-[11px] text-muted-foreground/60` (slug) |
+| List row text          | `text-sm font-medium` (name), `text-[11px] text-muted-foreground/60` (brand) |
 | Status badges          | `Badge variant="outline"` — green for active, muted for inactive     |
+| Pagination             | `<Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />` below list |
 | Right panel            | `ProductEditorPanel` when selected, empty state card otherwise       |
 | Create dialog          | `DialogContent` with name, slug, brand select, category checkboxes   |
 | State management       | `useState` for selectedProduct + draft, `useTransition` for saving   |
 | Empty state (right)    | "Select a product to edit" prompt inside a Card                      |
+| Page navigation        | `router.push` via `buildQuery` — URL-driven, preserves all filter params |
+| Search input sync      | No useEffect — local state diverges only during debounce window; URL is source of truth |
+
+## Admin Filter Card
+
+File: `components/admin/products/product-workspace.tsx` (inline filter panel)
+Last updated: 2026-07-11
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Container              | `Card` with `CardContent className="flex flex-col gap-3 p-3"`       |
+| Search input wrapper   | `relative` with `SearchIcon` at `absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground` |
+| Search input           | `Input` with `className="pl-9"` — matches shadcn default `h-8 rounded-lg border border-input` |
+| Filter grid (2-col)    | `grid grid-cols-2 gap-2` — pairs of Selects or price Inputs          |
+| Select triggers        | shadcn `SelectTrigger` default styling (`h-8 rounded-lg border border-input`) |
+| Select "all" sentinel  | `SelectItem value="all"` with label "All …" — mapped to empty string `""` in state/URL |
+| Price inputs           | `Input type="number" min="0" step="0.01"` — no extra className, uses default Input styling |
+| Clear button           | `Button variant="ghost" size="sm" className="w-full gap-1.5 text-muted-foreground"` |
+| Clear button icon      | `XIcon className="size-3.5"`                                        |
+| Active filter display  | Button only renders when `hasActiveFilters` is truthy                 |
+
+**Pattern notes:**
+- Filter card padding (`p-3`) is tighter than editor panels (`p-4`) but matches list card padding — both are sidebar content.
+- Filter grid gap (`gap-2`) is tighter than the filter card's inter-section gap (`gap-3`) — fields within a row are closer than the rows themselves.
+- The filter card sits directly above the list card in the left sidebar (`flex flex-col gap-4` wrapper). No visual separator between them — the Card border provides implicit grouping.
+- Select "all" sentinel pattern: `"all"` is the Select value displayed to the user; the component maps it to `""` (empty string) for URL params and filter logic. Every Select filter should use this same pattern.
+- Price inputs apply on `onBlur` and `onKeyDown("Enter")` — not on every keystroke. This prevents navigation spam while the user types.
+- Clear button is full-width, ghost variant, muted text — visually lightweight to avoid competing with the filter controls above it.
+- This filter card pattern should be reused for any admin list page that needs server-side filtering (e.g., future orders, users). Keep `gap-3 p-3` for the card, `gap-2` for 2-col grids, and `grid-cols-2` for field pairs.
 
 ## Admin Product Editor Panel
 
@@ -1556,8 +2030,623 @@ Last updated: 2026-07-10
 | Shop / Category product listing                 | `components/root/product-listing.tsx` | `mt-8`   | `initialTotalPages` prop  |
 | Search results                                  | `components/root/search-results.tsx` | `mt-8`   | `initialTotalPages` prop  |
 | Admin Hot Picks workspace                       | `components/admin/hot-picks/hot-picks-workspace.tsx` | (none) | `totalPages` prop |
+| Admin Bookings dashboard                        | `components/admin/bookings/bookings-workspace.tsx` | (none) | `totalPages` prop (server-side) |
+| Admin Orders dashboard                         | `components/admin/orders/orders-workspace.tsx` | (none) | `totalPages` prop (server-side) |
 
 **Pattern notes:**
 - Pure presentational — no router, search params, or URL logic inside. The caller supplies `onPageChange` (usually a `goToPage` function that calls `router.push(...)`). This makes it usable with any page state management (URL search params, local `useState`, or server actions).
 - The 5-window algorithm preserves the exact pre-refactor UX: shows at most 5 numbered buttons, no ellipsis. For large page counts the window slides to stay centered on the current page, capping at the start or end when near boundaries.
 - Can be dropped into any list UI where `page` and `totalPages` are computed — future features just need to pass the three props.
+
+## Services Booking Admin (Split-View + Slot Preview)
+
+Files: `app/admin/providers/page.tsx`, `components/admin/providers/providers-workspace.tsx`, `components/admin/providers/provider-editor-panel.tsx`
+Last updated: 2026-07-12
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Layout | Split-view `grid xl:grid-cols-[380px_minmax(0,1fr)]` — list card (left) + editor panel (right); mirrors categories/brands workspace pattern |
+| List header action | `Button variant="outline" gap-2` "Generate slots" (triggers `triggerSlotGeneration()` for all providers) |
+| Editor "Generate slots" | `Button variant="outline" size="sm" gap-2` next to "Add template" header button |
+| Open slots preview | `flex max-h-56 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-border p-3` of `Badge`-style chips: `rounded-md bg-muted px-2 py-1 text-xs` showing `toLocaleString({ month, day, hour, minute })` |
+| Blackout list | `flex flex-col gap-2` of `rounded-lg border border-border px-3 py-2` rows; date range + optional reason; delete via `ConfirmDeleteDialog` (children trigger) |
+| Blackout add dialog | `Dialog` with two `type="date"` `Input` (start/end) + optional reason `Input` |
+| Provider photo | `ImageUploadField` (reusable) — `label`, `value`, `subfolder="providers"`, `uploadAction={uploadImageAction}`, `onChange` |
+
+**Pattern notes:**
+- No `/admin/providers/[id]` route — all editing happens in the inline `ProviderEditorPanel` (consistent with Stage 1 split-view architecture; do not introduce a per-id route).
+- Slot/blackout data is precomputed in the server page (`getOpenSlots`, `getProviderBlackouts`) and passed down as props — admin-panel scale, no lazy loading.
+- Generation has two paths: (1) admin-triggered `triggerSlotGeneration` for manual runs, and (2) an automated scheduler — the `GET /api/cron/generate-slots` route (Bearer `CRON_SECRET`) plus the daily `.github/workflows/slot-generation.yml` GitHub Actions workflow (00:17 UTC). The core logic in `lib/services/generate-slots.ts` is framework-agnostic and powers both.
+- Server actions return `{ success, message }` / `{ success, generatedCount }`; UI toasts success/error and calls `router.refresh()`.
+
+## Services Booking — Customer Flow (Consult Vet)
+
+Files: `app/(root)/consult-vet/page.tsx`, `app/(root)/consult-vet/book/[serviceId]/page.tsx`, `app/(root)/consult-vet/book/[serviceId]/[slotId]/page.tsx`, `app/(root)/consult-vet/confirmation/[bookingId]/page.tsx`, `app/(root)/consult-vet/payment/[transactionRef]/page.tsx`, `components/root/booking-details-form.tsx`, `components/root/simulated-payment-form.tsx`
+Last updated: 2026-07-12
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Service selection | `grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` of `Card`s grouped by `deliveryMode` under a `uppercase tracking-wide text-muted-foreground` heading; each card shows name (h3), description, `₹{price} · {duration} min`, `Badge variant="secondary"` for delivery mode, and a `Button asChild size="sm"` "Book" linking to `/consult-vet/book/{id}` |
+| Provider picker | `flex flex-wrap gap-3` of `Link` chips: active = `border-primary bg-primary/5`, inactive = `border-border hover:bg-muted/40`; each chip `rounded-lg border px-4 py-3 text-sm` with provider name |
+| Slot list | Grouped by day via `Map<string, SlotRow[]>` keyed by `toLocaleDateString({ weekday, long, year, numeric, month, short, day, numeric })`; each day heading `text-sm font-medium text-foreground`, slots = `Link` chips `rounded-md border border-border bg-card px-3 py-2 text-sm hover:border-primary` showing `toLocaleTimeString({ hour: "2-digit", minute: "2-digit" })` |
+| Details/confirm | `Card` → `CardContent p-5` wrapping `BookingDetailsForm`; "← Back to slots" `text-sm text-muted-foreground hover:text-foreground` link above an `h1 text-2xl font-semibold tracking-tight` "Your details" |
+| Booking summary rows | `flex items-center justify-between gap-4 border-t border-border pt-3 first:border-0 first:pt-0`; label `text-sm text-muted-foreground`, value `text-right text-sm font-medium text-foreground`; status uses `Badge variant={isPending ? "outline" : "default"}` |
+| Simulated payment | `rounded-lg border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground` explainer box above `gap-3` `Pay {currency} {amount}` (`Button`) + `Cancel` (`Button variant="outline"`) |
+
+**Pattern notes:**
+- All dynamic pages wrap their data-fetching inner component in `<Suspense>` (PPR) because `next.config` has `cacheComponents: true` — `export const dynamic = "force-dynamic"` is INCOMPATIBLE and must not be used on these routes.
+- Guest vs logged-in: `BookingDetailsForm` collects `guestName`/`guestEmail`/`guestPhone` only when no session; when a session exists it shows "Booking as {name} ({email})" and omits the guest fields. Ownership is resolved server-side in `initiateBooking` (never trust a client `userId`).
+- `initiateBooking` returns `{ success, bookingId, redirectUrl? }`; the form `window.location.href`s to `redirectUrl` for upfront payments (eSewa redirect / simulated payment page) and `router.push`es to the confirmation page for `pay_later`.
+- Currency is `NPR` (eSewa). Prices stored as `text` in the DB; always `Number(...)` before formatting with `.toFixed(2)`.
+- Empty/edge states: no services → "No services are available for booking yet."; no providers → "No providers currently offer this service."; no slots → "No open slots for {provider} right now. Please check back later or pick another provider."; missing provider → "Missing provider selection. Choose a provider." link.
+- Live in `app/(root)/consult-vet/**` (public, no admin guard). Booking logic is in `actions/bookings.ts`.
+
+## Consult-Vet Skeleton Loaders (Suspense Fallbacks)
+
+Files: `app/(root)/consult-vet/page.tsx` (`ConsultVetSkeleton`), `app/(root)/consult-vet/book/[serviceId]/page.tsx` (`BookServiceSkeleton`), `app/(root)/consult-vet/book/[serviceId]/[slotId]/page.tsx` (`BookSlotSkeleton`)
+Last updated: 2026-07-14
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Primitive | `Skeleton` from `components/ui/skeleton.tsx` (`animate-pulse rounded-md bg-muted`) |
+| Page header | `Skeleton h-7 w-48` title + `Skeleton mt-2 h-4 w-80 max-w-full` subtitle |
+| Service section heading | `Skeleton mb-3 h-4 w-28` (uppercase tracking-wide placeholder) |
+| Service card | `grid gap-4 sm:grid-cols-2 lg:grid-cols-3` of `Card`s; each card: `Skeleton h-5 w-2/3` name, `Skeleton h-5 w-16 rounded-full` delivery badge, `Skeleton h-4 w-full` + `h-4 w-4/5` description lines, `Skeleton h-4 w-24` price, `Skeleton h-8 w-16 rounded-md` Book button |
+| Provider picker | `flex flex-wrap gap-3` of `Skeleton size-10 shrink-0 rounded-full` avatar + `Skeleton h-4 w-24` name + two `Skeleton h-3 w-full`/`w-3/4` lines |
+| Slot list | `Skeleton mb-3 h-4 w-36` day heading + `flex flex-wrap gap-2` of `Array.from({length:8}).map` `Skeleton h-9 w-20 rounded-md` chips |
+| Details form | `Skeleton size-8 rounded-md` back arrow + `Skeleton mt-4 mb-6 h-7 w-36` heading; labeled rows `Skeleton h-4 w-20` + `Skeleton h-10 w-full rounded-md` (name/email/phone/notes) + `Skeleton h-20 w-full rounded-md` textarea + `Skeleton h-10 w-32 rounded-md` submit |
+
+**Pattern notes:**
+- Each booking page renders its real content inside `<Suspense fallback={<XSkeleton />}>` so PPR (cacheComponents) streams a layout-identical placeholder instead of a "Loading…" string.
+- Skeleton markup MIRRORS the real layout's responsive grids and conditional sections (provider chips only appear when a provider is selected; notes field only for guests), so the fallback reserves the same vertical space and avoids layout shift.
+- Grid breakpoints match the loaded content exactly: service cards `sm:grid-cols-2 lg:grid-cols-3`, slot/provider chips `flex-wrap gap-2`/`gap-3`.
+- No theme colors are hardcoded — all placeholders use the shared `bg-muted` Skeleton surface.
+
+## Skeleton (Global Primitive)
+
+File: `components/ui/skeleton.tsx`
+Last updated: 2026-07-14
+
+| Property | Class / Behavior |
+|----------|------------------|
+| Component | `Skeleton` (named export) — `div` with `data-slot="skeleton"` |
+| Base style | `animate-pulse rounded-md bg-muted` (theme token, no hardcoded hex) |
+| Props | Spreads `React.ComponentProps<"div">` + `className` (size/shape overrides via `cn`) |
+
+**Pattern notes:**
+- The single, project-wide loading primitive — used by consult-vet Suspense fallbacks (above) and any future streamed view.
+- Override shape/size only through `className` (e.g. `size-8 rounded-full`, `h-10 w-full`); never add a new loading component with its own color.
+
+## Admin Bookings Workspace
+
+File: `components/admin/bookings/bookings-workspace.tsx`
+Last updated: 2026-07-14
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Page layout | `flex flex-col gap-6` (matches admin workspace family) |
+| Header | `flex items-center justify-between` — `h1 text-2xl font-semibold tracking-tight text-foreground` "Bookings" + `text-sm text-muted-foreground` subtitle |
+| Pending-refund banner | `rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3` + `text-sm font-medium text-destructive` — "N booking(s) need manual refund follow-up" (only when `pendingManualCount > 0`) |
+| Filter row | `flex flex-wrap items-center gap-3` — two `Select w-48`/`w-44` (provider, status, each with `__all__` default item) + date-range `Input type="date" w-40` pair (From–To) + `Button variant="outline" size="sm"` "Today" + conditional `Button variant="ghost" size="sm" gap-1` "Clear" (`XIcon size-3`) |
+| Table | `rounded-lg border border-border overflow-x-auto` > raw `<table className="w-full text-sm">`; head row `bg-muted/30` with `text-muted-foreground` left-aligned cells (Date/Time, Service, Provider, Customer, Status, Payment, Actions-right) |
+| Status badge | `Badge variant={STATUS_VARIANT[status]}` — `pending_payment`=`outline`, `confirmed`=`default`, `cancelled`=`destructive`, `completed`=`secondary` |
+| Customer badge | `Badge variant={guest ? "outline" : "secondary"} text-[10px]` — "Guest" / "Account" |
+| Refund badge | Shows only when `refundStatus !== "not_applicable"`; `variant={destructive\|default} text-[10px]` — "Refund pending" / "Refunded" / "Refund failed" |
+| Payment cell | `text-xs text-muted-foreground` label from `formatPaymentMethod(b.paymentModeChoice, b.paymentMode)` ("Pay upfront" / "Pay at appointment" / "Both") — resolves the customer's actual choice when the service is `both` (never prints the raw config) |
+| Action buttons | `flex items-center justify-end gap-1`; `Button variant="ghost" size="icon"` with `EyeIcon size-4` (view), `XCircleIcon size-4 text-destructive` (cancel, hidden when cancelled/completed), `CheckCircleIcon size-4 text-green-600` (complete, only when `confirmed`); delete = `ConfirmDeleteDialog` wrapping `Trash2Icon` ghost button, OR a `disabled` `Trash2Icon` ghost button (title="Paid bookings must be cancelled and refunded, not deleted") when `paymentStatus === "success"` |
+| Empty state | `text-sm text-muted-foreground` — "No bookings found." |
+| Pagination | `<Pagination page totalPages onPageChange={goToPage} />` after the table |
+
+**Pattern notes:**
+- Filters drive the URL via `updateFilters` (`router.push("/admin/bookings?...")`); `page` resets to `"1"` on any filter change, preserved on page change. `goToPage` preserves active filters — fully stateless server-side pagination.
+- Detail view is a raw `<Dialog>` (`DialogContent sm:max-w-lg`) with `DetailRow` (label `text-muted-foreground` / value `text-right font-medium text-foreground`) rows; footer exposes Cancel / Mark Completed / Mark Refund Resolved conditionally.
+- Cancel confirmation is a separate raw `<Dialog>` (`sm:max-w-md`) whose description adapts to whether payment was captured (explains auto-refund attempt + `pending_manual` fallback).
+- Mutations run through `actions/bookings.ts`; on success `toast.success` + `router.refresh()`, on failure `toast.error`.
+- Delete is gated by `paymentStatus === "success"` (disabled) — paid bookings must go through cancel+refund, never hard delete.
+- The `text-green-600` complete icon is the one intentional non-token color in this workspace (semantic success affordance); all other states use theme `Badge`/`destructive` variants.
+
+## Admin Orders Workspace
+
+File: `components/admin/orders/orders-workspace.tsx`
+Last updated: 2026-07-19
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Page layout | `flex flex-col gap-6` (matches admin workspace family) |
+| Header | `flex items-center justify-between` — `h1 text-2xl font-semibold tracking-tight text-foreground` "Orders" + `text-sm text-muted-foreground` subtitle |
+| Pending-refund banner | `rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3` + `text-sm font-medium text-destructive` — "N order(s) need manual refund follow-up" |
+| Stuck-pending banner | `rounded-lg border border-muted bg-muted/30 px-4 py-3` + `text-sm text-muted-foreground` — "N order(s) have been awaiting payment for over 24 hours" |
+| Filter row | `flex flex-wrap items-center gap-3` — status `Select w-44` (5 options + all), payment mode `Select w-48` (2 options + all), date-range `Input type="date" w-40` pair (From–To), `Button variant="outline" size="sm"` "Today", search `Input type="text" w-56`, conditional "Clear" `Button variant="ghost" size="sm gap-1"` |
+| Table | `rounded-lg border border-border overflow-x-auto` > raw `<table className="w-full text-sm">`; head row `bg-muted/30` (Order #, Date, Customer, Items, Total, Status, Payment, Actions-right) |
+| Status badge | `Badge variant={STATUS_VARIANT[status]}` — `pending_payment`=`outline`, `confirmed`/`shipped`=`default`, `cancelled`=`destructive`, `completed`=`secondary` |
+| Customer badge | `Badge variant={guest ? "outline" : "secondary"} text-[10px]` — "Guest" / "Account" |
+| Payment cell | `text-xs text-muted-foreground` label from `formatOrderPaymentMode()` + refund badge when applicable |
+| Refund badge | Shows only when `refundStatus !== "not_applicable"`; `variant={destructive|default} text-[10px]` — "Refund pending" / "Refunded" / "Refund failed" |
+| Action buttons | `EyeIcon size-4` ghost icon button (view) |
+| Detail modal | `<Dialog sm:max-w-lg>` with `DialogHeader` (title + orderNumber), detail rows, items snapshot, subtotal+total, shipping address, notes. Footer: Cancel (pending_payment/confirmed), Mark Shipped (confirmed), Mark Completed (confirmed/shipped), Close |
+| Cancel dialog | `<Dialog sm:max-w-md>` with conditional description: upfront→refund note, pay_on_delivery→no-refund. Footer: "Keep order" + "Cancel order" |
+| Ship dialog | `<Dialog sm:max-w-md>` with optional carrier + tracking `Input` fields. Footer: Cancel + "Confirm Shipped" |
+| Pagination | `<Pagination page totalPages onPageChange={goToPage} />` after the table |
+
+**Pattern notes:**
+- Mirrors `components/admin/bookings/bookings-workspace.tsx` exactly (filters drive URL, page resets to 1 on filter change, `DetailRow` layout, mutations via `actions/orders.ts`, `toast` + `router.refresh()` on success/failure).
+- Action buttons are in the **detail modal footer** (not icon buttons in the table row) — the table only has an eye-icon "View" button, consistent with bookings.
+- `isStuckPending` computed server-side in `getOrdersForAdmin` query to avoid React Compiler `Date.now()` impurity in client component.
+- Cancel blocked once shipped (cancellable = `pending_payment`/`confirmed` only).
+- Completed reachable from both `confirmed` AND `shipped` (covers COD orders that skip shipping).
+- Tracking fields optional — carrier/tracking may not exist for all delivery methods.
+- `"use client"` — cannot import `db/query/*` directly (pulls `pg`/`dns` into browser); all data flows through server actions.
+
+## Booking Manage Page (Customer Self-Service)
+
+Files: `app/(root)/bookings/manage/[token]/page.tsx`, `components/root/booking-manage-actions.tsx`
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Page shell | `mx-auto max-w-2xl px-4 py-8` |
+| Heading | `text-2xl font-semibold tracking-tight text-foreground` "Manage your booking" + `text-sm text-muted-foreground` subtitle |
+| Detail card | `Card` → `CardContent flex flex-col gap-4 p-5` |
+| Status badge | `Badge variant={cancelled? "destructive" : completed? "secondary" : "default"}` |
+| Detail rows | `flex items-center justify-between gap-4 border-t border-border pt-3 first:border-0 first:pt-0`; label `text-sm text-muted-foreground`, value `text-right text-sm font-medium text-foreground` |
+| Price cell | `₹${Number(servicePrice).toFixed(2)}` (text stored as string; `Number()` before format) |
+| Payment cell | Composed label via `formatPaymentMethod(paymentModeChoice)`: `… · Paid` / `… · Awaiting payment` / `… · Payment failed` |
+| Refund note | `border-t border-border pt-3` + `text-sm text-muted-foreground` (only when `refundStatus !== "not_applicable"`) |
+| Action row | `mt-6 flex items-center justify-center gap-3` — `<BookingManageActions>` + `Button asChild variant="outline"` → `/consult-vet` "Book another service" |
+| Lead-time logic | `cancelDeadline = startsAt - 2h`; `cancellable`/`reschedulable` = status `confirmed` AND `now < cancelDeadline` (mirrors `CANCEL_LEAD_MINUTES = 120`) |
+
+**Pattern notes:**
+- This is the public, token-gated equivalent of the admin booking detail dialog — same `Row` layout convention as the admin `DetailRow`, but as a plain flex column (not a Dialog).
+- `getBookingByManageToken(token)` resolves the booking; `notFound()` on miss. Wrapped in `<Suspense>` (PPR, `cacheComponents: true`) with a minimal inline `text-sm text-muted-foreground` "Loading…" fallback.
+- Cancel/reschedule buttons are hidden (not disabled) when outside the lead-time window or wrong status — `BookingManageActions` returns `null` when `isCancelled`.
+- Status labels map: `pending_payment`→"Awaiting payment", `confirmed`→"Confirmed", `cancelled`→"Cancelled", `completed`→"Completed".
+
+## Booking Manage Actions (Cancel Confirm)
+
+File: `components/root/booking-manage-actions.tsx`
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Component | `"use client"` — `BookingManageActions` (named export); props `token`, `cancellable`, `reschedulable`, `isCancelled` |
+| Reschedule button | `Button variant="outline"` → `router.push(\`/bookings/manage/${token}/reschedule\`)` (rendered only when `reschedulable`) |
+| Cancel button | `Button variant="destructive"` with `disabled={isPending}`; label `isPending ? "Cancelling…" : "Cancel booking"` |
+| Cancel confirm Dialog | `DialogContent sm:max-w-md`; title "Cancel booking"; description warns refund may need manual follow-up |
+| Footer | `Button variant="outline"` "Keep booking" (closes) + `Button variant="destructive"` "Cancel booking" (calls `cancelBookingByToken`) |
+| Mutations | `useTransition` → `cancelBookingByToken(token)`; `toast.success`/`toast.error` + `router.refresh()` on success |
+
+**Pattern notes:**
+- The "cancel" action requires an explicit confirm Dialog (customer-facing, irreversible slot release) — parallel to the admin cancel-confirm Dialog but standalone here.
+- `reschedulable` is passed in from the server page (already lead-time checked); the component only toggles visibility.
+- Returns `null` entirely when `isCancelled` so no dead controls linger on a cancelled booking.
+
+## Find Booking Page
+
+Files: `app/(root)/bookings/find/page.tsx`, `components/root/booking-find-form.tsx`
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Page shell | `mx-auto max-w-md px-4 py-8` (narrower than manage page) |
+| Heading | `text-2xl font-semibold tracking-tight text-foreground` "Find your booking" + `text-sm text-muted-foreground` subtitle |
+| Card | `Card` → `CardContent p-5` wrapping `<BookingFindForm>` |
+| Email field | `Label` + `Input type="email" required placeholder="you@example.com"` |
+| Code field | `Label` + `Input required maxLength={8} className="uppercase" placeholder="e.g. A1B2C3"` |
+| Submit | `Button type="submit" disabled={isPending}` — `isPending ? "Searching…" : "Find my booking"` |
+
+**Pattern notes:**
+- `BookingFindForm` is `"use client"`; on submit calls `findBookingByConfirmation(email, code)`. Success → `router.push(\`/bookings/manage/${token}\`)`.
+- Rate-limit rejection returns `reason: "rate_limited"` with a longer toast (`duration: 8000`); wrong-code path returns the same generic message as a normal error (`toast.error`).
+- The code `Input` is forced uppercase via `className="uppercase"` (no separate transform logic) — the server normalizes case.
+
+## Customer Reschedule Flow
+
+Files: `app/(root)/bookings/manage/[token]/reschedule/page.tsx`, `app/(root)/bookings/manage/[token]/reschedule/[slotId]/page.tsx`, `components/root/reschedule-confirm.tsx`
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Route shell | `mx-auto max-w-2xl px-4 py-8`; both pages wrapped in `<Suspense>` with inline "Loading…" fallback |
+| Header | `flex items-center gap-2` — `<BackButton href={...}>` + `h1 text-2xl font-semibold tracking-tight text-foreground` |
+| Slot list page | Current appointment `Card` (`CardContent flex flex-col gap-2 p-5`) + "Available slots" `h2 text-sm font-medium uppercase tracking-wide text-muted-foreground` |
+| Slot grouping | `Map<dayKey, SlotRow[]>` keyed by `toLocaleDateString({ weekday:"long", year:"numeric", month:"short", day:"numeric" })`; each day `h3 text-sm font-medium text-foreground` + `flex flex-wrap gap-2` of `<Link>` chips |
+| Slot chip | `rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:border-primary` showing `toLocaleTimeString({ hour:"2-digit", minute:"2-digit" })`; links to `…/reschedule/${slot.id}` |
+| Empty state | `text-sm text-muted-foreground` "No other open slots for {provider} right now…" |
+| Confirm page | Two `Card`s: "Current time" value `line-through`, "New time" plain; shared service/provider/pet block `border-t border-border pt-3` |
+| Confirm button | `<RescheduleConfirm token slotId>` → `Button disabled={isPending}` `isPending ? "Rescheduling…" : "Confirm reschedule"`; success `toast.success` + `router.push(\`/bookings/manage/${token}\`)` |
+
+**Pattern notes:**
+- Lead-time guard is enforced server-side on BOTH reschedule pages: if `!reschedulable` (status ≠ `confirmed` OR within `CANCEL_LEAD_MINUTES` of `startsAt`) → `redirect(\`/bookings/manage/${token}\`)`. The slot-confirm page additionally re-validates the target slot (provider match, not blocked, not booked) → redirect back to the slot list on mismatch.
+- `getReschedulableSlots(booking.id)` excludes the booking's current slot and applies `MIN_BOOKING_LEAD_MINUTES` to the target-slot window.
+- Time chains use the same `formatSlot(date)` helper (weekday/year/month/day/hour/minute) as the manage page for visual consistency.
+
+## Admin Bookings — Reschedule Dialog
+
+File: `components/admin/bookings/bookings-workspace.tsx` (reschedule section)
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Trigger | `Button variant="ghost" size="icon"` with `CalendarClockIcon className="size-4"` (hidden when cancelled/completed, mirroring the cancel button rule) |
+| Dialog | `DialogContent sm:max-w-lg`; title "Reschedule Booking" + `DialogDescription` "{customer}'s {service} appointment" |
+| Slot list | `flex flex-col gap-2 max-h-64 overflow-y-auto`; each slot a `Button variant="outline" className="justify-between" disabled={isRescheduling}` showing `toLocaleDateString({ weekday:"short", month:"short", day:"numeric" })` + time range `toLocaleTimeString({ hour:"2-digit", minute:"2-digit" })` |
+| Loading / empty | `text-sm text-muted-foreground` — "Loading slots…" / "No other open slots for this provider right now." |
+| Footer | `Button variant="outline" disabled={isRescheduling}` "Cancel" (closes) |
+
+**Pattern notes:**
+- Slots are fetched on open (`handleOpenReschedule`) via `getReschedulableSlotsForAdmin(booking.id)`; the dialog is controlled by `rescheduleTarget` state (null = closed).
+- `handleReschedule(slotId)` calls `rescheduleBookingByAdmin(booking.id, slotId)` then clears `rescheduleTarget`; UI uses `window.confirm`? No — mutations toast + `router.refresh()`.
+- Unlike customer flow, the admin path passes `{ enforceLeadTime: false }` so admins can move bookings inside the normal customer lead-time window.
+
+## Provider Editor — Template Warning + Reconcile (Stage F)
+
+File: `components/admin/providers/provider-editor-panel.tsx`
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Template table status | `Badge variant={isActive ? "default" : "outline"} className="text-xs"` ("Active"/"Inactive"); row `border-b border-border last:border-0` |
+| Editor header actions | `Button variant="outline" size="sm" gap-2` trio: "Generate slots" (`CalendarClockIcon size-3.5`), "Reconcile slots" (`{reconciling ? "Reconciling..." : "Reconcile slots"}`), "Add template" (`PlusIcon size-3.5`) |
+| Template dialog warning | Conditional block (only when editing + `templateWarningCount > 0` + a day/time/duration field changed) — `rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive`; explains "N upcoming unbooked slot(s)… run Reconcile slots afterward" |
+| Reconcile confirm Dialog | `DialogContent sm:max-w-md`; title "Reconcile Slots"; description "removes upcoming unbooked slots that no longer match… Booked appointments are never affected."; footer `Button variant="outline"` "Cancel" + `Button disabled={reconciling}` `Reconcile` |
+| Reconcile result | `mt-4 flex flex-col gap-3`; silent-success block `rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground` ("Removed N… added M…" or "No changes needed"); stale-booked block `rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm` with `font-medium text-destructive` heading + `<ul>` of `{customerName} — {startsAt}` lines |
+
+**Pattern notes:**
+- The template **save** action does NOT auto-regenerate slots. The warning only appears when the change actually affects generated slots (day/time/duration — NOT the `isActive` toggle), and only counts upcoming *unbooked* slots via `templateWarningCount` set in `openTemplateDialog`.
+- "Reconcile slots" is always available (independent of a pending edit). `handleReconcile` calls `reconcileSlotsForProviderAction(providerId)` → sets `reconcileResult { removed, added, staleBookedSlots }` and refreshes.
+- The `isActive` toggle is intentionally excluded from the warning trigger: deactivating a template does not orphan already-generated slots.
+- The data table for templates uses a raw `<table>` (not shadcn `Table`) consistent with the rest of the provider editor panel — do not swap to shadcn `Table` here.
+
+## Booking Reports Page (Stage G)
+
+Files: `app/admin/reports/page.tsx`, `components/admin/reports/reports-workspace.tsx`, `lib/format-currency.ts`
+Last updated: 2026-07-16
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Page shell | `flex flex-col gap-6 p-4 md:p-6` (admin workspace family) |
+| Header | `flex flex-col gap-4 md:flex-row md:items-center md:justify-between` — `h1 text-2xl font-semibold tracking-tight text-foreground` "Booking Reports" + `text-sm text-muted-foreground` `rangeLabel` (or "Updating…" while pending) + `Select w-[180px]` preset |
+| Preset Select | Items `Last 7 days` / `Last 30 days` / `Last 90 days` / `This month` (values `7d`/`30d`/`90d`/`this_month`); `onValueChange` → `router.push(\`/admin/reports?range=${value}\`)` inside `useTransition` |
+| Stat cards | `grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5`; each `Card` → `CardContent flex flex-col gap-2 p-4` with icon (`h-5 w-5 text-muted-foreground`) + `text-sm text-muted-foreground` label + `text-2xl font-semibold text-foreground` value |
+| Stat metrics | Total Bookings (`BarChart3Icon`), Completed (`CheckCircle2Icon`), Cancelled (`XCircleIcon`), Revenue (`DollarSignIcon`, `formatCurrency`), Cancellation Rate (`TrendingDownIcon`, `${rate}%`) |
+| Revenue caveat | `text-xs text-muted-foreground` note: revenue = captured payments only; uses current service prices (historical price changes not reflected) |
+| Report tables | Three `Card`+`CardHeader`(`CardTitle`)+`CardContent` blocks using shadcn `Table`: "Bookings by Service", "Bookings by Provider" (cols: name / Bookings / Revenue right-aligned), "Bookings by Status" (cols: Status / Count right-aligned) |
+| Empty table row | `TableCell colSpan={3|2} className="py-6 text-center text-muted-foreground"` "No bookings in this period" |
+| Status label | `capitalize` + `status.replace("_", " ")`; rows sorted by fixed `STATUS_ORDER` (`confirmed`, `completed`, `pending_payment`, `cancelled`) |
+
+**Pattern notes:**
+- `app/admin/reports/page.tsx` is a Server Component that reads `?range=` (defaults to `30d`), computes `rangeFrom`/`rangeTo`, and fires 4 real SQL aggregate queries (`getBookingReportSummary`, `getBookingsByService`, `getBookingsByProvider`, `getBookingsByStatus`). The page is wrapped in `<Suspense>` and passed to the client `ReportsWorkspace`.
+- Revenue uses `formatCurrency(amount, currency="NPR")` from `lib/format-currency.ts` (symbol map, no hardcoded currency symbols in components).
+- Pagination is NOT used here — reports are aggregate counts over a bounded date window, not a row list.
+- The 5 stat cards intentionally keep all values `text-foreground` (the `muted` prop is a no-op placeholder for future differentiation); do not introduce new semantic colors except the existing admin `text-green-600`/`destructive` affordances documented elsewhere.
+
+## Cart Page
+
+File: `app/(root)/cart/page.tsx`, `app/(root)/cart/cart-view.tsx`
+Last updated: 2026-07-17
+
+| Element | Class / Behavior |
+|---------|------------------|
+| Page shell | Server component `page.tsx` → `<CartView>` client component |
+| Page heading | `mx-auto max-w-7xl px-4 py-8` + `text-2xl font-bold tracking-tight text-foreground md:text-3xl` "Shopping Cart" |
+| Loading skeleton | `animate-pulse` blocks: `h-8 w-48` title, 3× `flex gap-4` rows with `h-24 w-24` image + `h-4 w-3/4` + `h-3 w-1/2` lines |
+| Empty state | Centered: `ShoppingBagIcon size-16 text-muted-foreground/30` + "Your cart is empty" heading + subtitle + `Button asChild rounded-full` → `/shop` "Continue Shopping" |
+| Cart layout | `flex flex-col gap-6 lg:flex-row lg:gap-10` — items (flex-1) + order summary (w-80, sticky) |
+| Item count | `text-sm text-muted-foreground` — "{N} items in your cart" |
+| Item card | `flex gap-4 rounded-xl border border-border bg-card p-4` |
+| Item image | `size-24 shrink-0 overflow-hidden rounded-lg bg-muted` with `next/image fill object-cover` or `ImageIcon size-6 text-muted-foreground/30` fallback |
+| Item name | `text-sm font-medium text-foreground hover:underline line-clamp-1` → Link to `/products/{slug}` |
+| Item variant | `text-xs text-muted-foreground` (shown when variant exists) |
+| Item price | `text-sm font-medium text-foreground` — `₹{price}` + strikethrough `text-xs text-muted-foreground line-through` when salePrice active |
+| Quantity stepper | `rounded-md border border-border` with `size-8` buttons (`MinusIcon`/`PlusIcon size-3.5`), `w-8` centered count |
+| Line total | `text-sm font-semibold` — `₹{price × quantity}` |
+| Remove button | `Trash2Icon size-4` with `hover:text-destructive` transition |
+| Order summary | `sticky top-24 rounded-xl border border-border bg-card p-6` with title, subtotal, shipping note, total |
+| Summary subtotal | `text-sm` — label `text-muted-foreground`, value `font-medium` |
+| Checkout button | `Button w-full rounded-full size="lg" asChild` → `/checkout` "Proceed to Checkout" |
+| Continue button | `Button variant="ghost w-full rounded-full" asChild` → `/shop` "Continue Shopping" |
+
+**Pattern notes:**
+- Server component page wrapping client `CartView` — follows Next.js App Router pattern.
+- Cart data loaded from `useCart()` context (DB-backed for both guests and logged-in users via httpOnly cookie).
+- Live pricing computed from `productVariant.salePrice ?? productVariant.price` — no stored price on cart items.
+- Quantity limits: min 1 (below deletes), max `stockQuantity` (button disabled at limit).
+- Order summary uses `sticky top-24` to stay visible while scrolling long item lists.
+- Matches existing cart drawer visual language (same `ShoppingBagIcon`, same `bg-muted` image fallback pattern).
+
+## Confirm Delete Dialog (Admin Reusable)
+
+File: `components/admin/confirm-delete-dialog.tsx`
+Last updated: 2026-07-14
+
+| Property | Class / Behavior |
+|----------|------------------|
+| Component | `"use client"` — `ConfirmDeleteDialog` (named export) |
+| Props | `onConfirm: () => void \| Promise<void>`, `itemLabel?: string`, `children: ReactNode` (trigger) |
+| Trigger | `DialogTrigger asChild` wraps `children` (usually a ghost icon `Button`) |
+| Title | `DialogTitle` — "Delete {itemLabel \|\| "item"}" |
+| Description | `DialogDescription` — "Are you sure you want to delete this {itemLabel}? This action cannot be undone." |
+| Footer | `DialogFooter` — `Button variant="outline"` "Cancel" (closes) + `Button variant="destructive"` "Delete" (calls `handleConfirm`) |
+| Close behavior | `handleConfirm` awaits `onConfirm()` then closes in a `finally` block — dialog stays open until the async handler resolves |
+
+**Pattern notes:**
+- The canonical delete-confirmation pattern across all admin editors (category, brand, product, hero section, hot picks, landing sections, providers blackouts, and now bookings).
+- `onConfirm` returns `Promise<void>` that resolves only after the async work completes — prevents the dialog from closing prematurely before the server action finishes.
+- Because it is `asChild`, the trigger can be any element (icon `Button`, text `Button`, or table row action) — no bespoke delete dialogs should be created.
+
+## Checkout Form (Cart Path)
+
+File: `components/root/checkout-form.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Container              | `form` `noValidate` → `grid gap-8 lg:grid-cols-[1fr_400px]`         |
+| Address fields         | `<CheckoutAddressForm form={addressForm} />` — shadcn `<Form>`/`<FormField>` for fullName, phone, email, streetAddress, city, state, pinCode, notes |
+| Address form state     | `addressForm = useAddressForm()` (hook in `checkout-address-form.tsx`) — `zodResolver(orderAddressSchema)` |
+| Payment mode           | `<RadioGroup>` with two `<label>` cards — Pay on Delivery / eSewa Upfront |
+| Radio card             | `rounded-lg border border-border p-4` with `has-[:checked]:border-primary has-[:checked]:bg-primary/5` |
+| Order summary          | `sticky top-24 rounded-xl border border-border bg-card p-6`         |
+| Place order button     | `Button type="submit" size="lg" className="mt-6 w-full rounded-full"` |
+| Button text            | "Place Order" (COD) or "Continue to Payment" (eSewa)                 |
+| Submit handler         | `addressForm.handleSubmit(async (values) => { await placeOrder({...}); await clearCart(); router.push(...); })` |
+
+**Pattern notes:**
+- Address form uses shared `<CheckoutAddressForm>` (shadcn Form pattern matching `booking-details-form.tsx`). Client-side `orderAddressSchema` validation runs before `placeOrder`; per-field errors render via `<FormMessage>`.
+- `cartId` comes from `useCart()` context (exposed Stage 3 hotfix); guarded with a toast if missing.
+- On COD success: calls `await clearCart()` from `useCart()` context before `router.push` to immediately empty the client cart state (header badge = 0, drawer empty). Server `clearCart()` is a no-op delete (DB already cleared in transaction). Real eSewa redirect uses `<EsewaRedirect>` (full page load → `CartProvider` remounts → shows empty).
+- Cart items loaded from `useCart()` context; empty state with "Continue Shopping" link.
+- Guest users reach this form via the checkout page when no session exists (cart path requires auth).
+
+## Buy Now Checkout Form
+
+File: `components/root/buy-now-checkout-form.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Container              | `form` `noValidate` → `grid gap-8 lg:grid-cols-[1fr_400px]`         |
+| Address fields         | `<CheckoutAddressForm form={addressForm} />` — same shadcn Form pattern as cart path |
+| Address form state     | `addressForm = useAddressForm()` — `zodResolver(orderAddressSchema)` |
+| Payment mode           | `<RadioGroup>` with two cards — same pattern as CheckoutForm          |
+| Order summary          | `sticky top-24 rounded-xl border border-border bg-card p-6` with product thumbnail |
+| Product thumbnail      | `relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted` with `Image` fill |
+| Button text            | "Place Order" (COD) or "Continue to Payment" (eSewa)                 |
+| Submit handler         | `addressForm.handleSubmit(async (values) => placeOrder({ mode: "buy-now", productId, variantId, quantity, shippingAddress: values, paymentMode }))` → eSewa redirect or confirmation page |
+
+**Pattern notes:**
+- Server-revalidated item: `<BuyNowSummary>` fetches product/variant from DB, then renders this client component with resolved props (price, stock, image).
+- Never touches the cart — `mode: "buy-now"` in `placeOrder()`.
+- Same `<EsewaRedirect>` component for eSewa payment initiation.
+- Same `<CheckoutAddressForm>` / `useAddressForm()` client-side validation as cart path.
+
+## Checkout Address Form (Shared)
+
+File: `components/root/checkout-address-form.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Component              | `"use client"` — `CheckoutAddressForm` (named export) + `useAddressForm` (hook) |
+| Hook `useAddressForm`  | `useForm<OrderAddressInput>({ resolver: zodResolver(orderAddressSchema), defaultValues: {...} })` — shared schema with server |
+| Props                  | `form: ReturnType<typeof useAddressForm>`, `disabled?: boolean`      |
+| Fields                 | `<FormField>` for: fullName, phone, email, streetAddress, city, state, pinCode, notes |
+| Per-field error        | `<FormMessage />` renders Zod message (e.g. "Full name is required") |
+| Layout                 | `space-y-4` with `grid gap-4 sm:grid-cols-2` (name/phone) and `sm:grid-cols-3` (city/state/pinCode) |
+| Background             | None (transparent — inherits from parent card/panel)                 |
+| Border                 | None (fields own border via `<Input>`/`bg-secondary` from Form baseline) |
+| Border radius          | Inherits from `<Input>` (default input radius)                       |
+| Text — heading         | `text-lg font-semibold text-foreground`                              |
+| Text — label           | `FormLabel` → `text-foreground` (destructive color on error)         |
+| Text — muted           | `text-muted-foreground` (optional field hints)                       |
+| Spacing                | `space-y-4` (section), `space-y-2` (FormItem), `gap-4` (grids)       |
+| Hover state            | None on the form itself; inputs use `focus-visible:ring-2` per shadcn baseline |
+| Shadow                 | None                                                                 |
+| Accent usage           | `text-destructive` for `<FormMessage>` errors only                   |
+
+**Pattern notes:**
+- `orderAddressSchema` (`validation/orders.ts`) is the single source of truth — used both client-side (via `zodResolver`) and server-side (`placeOrderSchema.shippingAddress`).
+- `email` field is optional in the schema (address contact); order identity for guests is a separate server-only concern (`guestName`/`guestEmail`/`guestPhone`).
+- Mirrors `booking-details-form.tsx` Form conventions: `<Form>` = `<FormProvider>`, field-level `<FormField>` rendering.
+- Uses **design-system tokens only** — no hardcoded hex values. Heading/label use `text-foreground`, muted hints use `text-muted-foreground`, errors use `text-destructive`.
+- Two-column (`sm:grid-cols-2`) for name/phone, three-column (`sm:grid-cols-3`) for city/state/pinCode — matches the form grid pattern used project-wide.
+
+## Esewa Redirect (Shared)
+
+File: `components/root/esewa-redirect.tsx`
+Last updated: 2026-07-18
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Component              | `"use client"` — `EsewaRedirect` (named export)                      |
+| Props                  | `action: string` (gateway URL), `postData: Record<string, string>`   |
+| Behavior               | Renders hidden `<form method="POST" action={action}>` with hidden inputs for each postData entry |
+| Auto-submit            | `useEffect(() => formRef.current?.submit(), [])` — submits on mount   |
+
+**Pattern notes:**
+- Shared between cart checkout and buy-now checkout for eSewa payment initiation.
+- When `placeOrder()` returns `redirectUrl` + `postData`, the parent component sets state to render `<EsewaRedirect>`.
+- In simulated mode (no eSewa credentials), `redirectUrl` points to local `/orders/payment/[transactionRef]` page.
+
+## Simulated Order Payment Page
+
+File: `app/(root)/orders/payment/[transactionRef]/page.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Container              | `mx-auto max-w-xl px-4 py-8`                                        |
+| Title                  | `text-2xl font-semibold tracking-tight text-foreground text-center`  |
+| Card                   | `<Card>` → `<CardContent className="p-5">` wrapping `<OrderSimulatedPaymentForm>` |
+| Payment form buttons   | "Pay {currency} {amount}" primary + "Cancel" outline — both call `handleEsewaOrderCallback` |
+| Redirect on success    | `/orders/{orderId}/confirmation` (after `await clearCart()`)          |
+| Redirect on failure    | `/orders/{orderId}/confirmation?status=failed` (cart NOT cleared)    |
+
+**Pattern notes:**
+- Mirrors `consult-vet/payment/[transactionRef]/page.tsx` pattern exactly.
+- Only shown when eSewa credentials are not configured (simulated mode).
+- `OrderSimulatedPaymentForm` calls `handleEsewaOrderCallback` server action directly (no HTTP callback).
+- On success: calls `await clearCart()` from `useCart()` context before `router.push` — immediately empties client cart state. Failure (`CANCELED`): does NOT call `clearCart()`, cart stays intact in both DB and UI.
+- Real eSewa flow (not simulated) uses top-level redirect → full page load → `CartProvider` remounts → `getCart()` returns empty — no explicit reset needed.
+
+## Order Confirmation Page (Relaxed)
+
+File: `app/(root)/orders/[id]/confirmation/page.tsx`
+Last updated: 2026-07-20
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Container              | `mx-auto max-w-7xl px-4 py-12`                                      |
+| Auth gate              | Relaxed: guest orders (userId=null) viewable without login; logged-in users must match `order.userId` |
+| Layout                 | Single `<OrderDetailView />` (two-column layout lives inside the shared component) + `<CartClearOnOrderReturn>` |
+| Error state            | `max-w-lg` centered wrapper: XCircle icon + "Payment Not Completed" + "Try Again" + "Continue Shopping" → `/shop` |
+| Pending state          | `max-w-lg` centered wrapper: Loader2 spinner + "Waiting for Payment Confirmation" + "Refresh Status" + "Continue Shopping" → `/shop` |
+
+**Pattern notes:**
+- `OrderDetailView` now owns the full two-column layout (header + items/address left + stepper/summary/sidebar right). The confirmation page just renders `<OrderDetailView />` directly — no separate grid wrapper or aside.
+- Error/pending states use `max-w-lg` inner wrapper so they stay centered and compact within the wider container.
+- `CartClearOnOrderReturn` runs after successful order display.
+
+## Saved Addresses — Account Page
+
+File: `app/user/account/page.tsx` + `components/user/addresses-section.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page heading           | `text-2xl font-bold tracking-tight text-foreground`                  |
+| Section heading        | `<MapPinIcon>` + `text-lg font-semibold text-foreground`             |
+| Add button             | `<Button size="sm">` with `<PlusIcon>`                              |
+| Address card           | `<Card>` with `border-primary` when default, `<CardContent className="pt-4">` |
+| Default badge          | `<StarIcon>` + `text-xs font-medium text-primary`                   |
+| Action buttons         | Star (default), Edit, Trash2 (destructive) — all `variant="ghost" size="sm" className="size-8 p-0"` |
+| Empty state            | Dashed border, `<MapPinIcon>` muted, "No saved addresses yet."      |
+| Form dialog            | `<Card>` → `<CardContent className="pt-6">` wrapping `<DynamicAddressForm>` |
+| Delete confirmation    | `<ConfirmDialog>` with controlled `open`/`onOpenChange`             |
+
+**Pattern notes:**
+- `children` prop on `ConfirmDialog` made optional — controlled mode (no trigger element) used here.
+- Form uses `useDynamicAddressForm()` hook with field-set config from `lib/addresses/field-sets.ts`.
+- `label` field is a separate optional input (not part of the address fields validated by the address Zod schema).
+
+## Saved Addresses — Checkout Picker
+
+File: `components/shared/address-picker.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Container              | `space-y-3`                                                          |
+| Section heading        | `<MapPinIcon size-4>` + `text-sm font-medium text-foreground`        |
+| Address radio item     | `<label>` with `has-[:checked]:border-primary has-[:checked]:bg-primary/5`, `<RadioGroupItem>` |
+| New address radio      | Dashed border variant, `<PlusIcon>` + "Use a new address"           |
+| Save toggle            | `<Switch size="sm">` + "Save this address for next time" (only for logged-in users with a saved address selected) |
+| Loading state          | "Loading saved addresses..." muted text                             |
+| Empty state            | "No saved addresses yet." muted text                                |
+
+**Pattern notes:**
+- Only renders for logged-in users (`isLoggedIn` prop). Returns `null` for guests.
+- Auto-selects default address on mount, populates the form via `form.setValue()`.
+- Uses `useEffect` with fetch-on-mount pattern (one-shot, guarded by `isLoggedIn`).
+- `onSelectAddress` callback populates the address form fields in the parent checkout form.
+
+## Dynamic Address Form
+
+File: `components/shared/address-form.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Form                   | `<Form>` → `<FormField>`/`<FormItem>`/`<FormLabel>`/`<FormControl>`/`<FormMessage>` per field |
+| Label input            | Optional "Label (optional)" — `<Input>` for "Home, Office, etc."    |
+| Text fields            | `<Input type="text">` with field label as placeholder                |
+| Email fields           | `<Input type="email">`                                              |
+| Textarea fields        | `<Textarea rows={2}>`                                               |
+| Save toggle            | `<Switch size="sm">` + "Save this address for next time" (optional) |
+
+**Pattern notes:**
+- Schema generated from `generateAddressSchema(getActiveFieldSet())` — extended with `label` via `.extend()`.
+- `extractAddressFields()` separates `label` from validated address fields.
+- `ControllerRenderProps` passed to `renderField()` — field is spread onto `<Input>`/`<Textarea>` for proper react-hook-form binding.
+- Used by both the account page and the checkout forms.
+
+## Order Tracking — Lookup Form
+
+File: `components/root/order-track-form.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Form                   | `<form onSubmit={handleSubmit}>` with two fields + submit button    |
+| Order Number input     | `<Input required>` with "e.g. WC-260719-ABCD" placeholder          |
+| Email input            | `<Input type="email" required>` with "you@example.com" placeholder  |
+| Submit button          | `<Button type="submit" disabled={isPending}>` — "Searching…" / "Track my order" |
+| Error handling         | Toast via `sonner` — rate limit gets `duration: 8000`; generic failure gets default |
+| Success behavior       | Redirects to `/track-delivery/[orderNumber]?email=...`               |
+
+**Pattern notes:**
+- Mirrors `components/root/booking-find-form.tsx` pattern exactly (dual state fields, startTransition, router.push on success).
+- Client component (`"use client"`).
+- No direct error display — errors shown via toast only.
+
+## Order Tracking — Lookup Page
+
+File: `app/(root)/track-delivery/page.tsx`
+Last updated: 2026-07-19
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Page layout            | `mx-auto max-w-md px-4 py-8`, centered                              |
+| Header icon            | `<TruckIcon>` in `bg-primary/10` circle (matches header truck icon)  |
+| Title                  | "Track your order"                                                   |
+| Subtitle               | "Enter your order number and email to view your order status."       |
+| Card                   | `<Card>` → `<CardContent className="p-5">`                          |
+| Auth hint              | `<Suspense>` → `<AuthCondition>`: shows "View my orders" link if logged in |
+
+## Order Tracking — Detail Page
+
+File: `app/(root)/track-delivery/[orderNumber]/page.tsx`
+Last updated: 2026-07-20
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Layout                 | `mx-auto max-w-7xl px-4 py-12` (widened from `max-w-2xl` to match confirmation page) |
+| Auth gate              | Re-runs `findOrderByNumberAndEmail` server-side with `?email=` param |
+| Rate limiting          | Dual `checkRateLimitDb` keys (email + IP), 5/60s                     |
+| Failure                | Generic "No order found matching those details." + "Try again" link  |
+| Success                | `<OrderDetailView order={...}>` (two-column layout) + "Continue Shopping" + "Track another order" buttons |
+| Fallback               | `<Suspense>` with pulse skeleton                                     |
+
+**Pattern notes:**
+- Renders the same `OrderDetailView` as confirmation page — two-column layout with sidebar (stepper + summary + "What's next?" CTAs).
+- "Continue Shopping" → `/`, "Track another order" → `/track-delivery` (bottom buttons remain below the view).
+
+## Order Detail View
+
+File: `components/root/order-detail-view.tsx`
+Last updated: 2026-07-20
+
+| Property               | Class / Behavior                                                     |
+| ---------------------- | -------------------------------------------------------------------- |
+| Root element           | Single `<div className="flex flex-col gap-8">` (not a fragment — fixed grid auto-placement bug) |
+| Status header          | Full-width centered: icon + heading + order number + placed date     |
+| Status icons           | `CheckCircleIcon` (confirmed/shipped/completed), `XCircleIcon` (cancelled), `Loader2Icon` (pending, animated) |
+| Status heading         | `ORDER_STATUS_LABELS` map: pending_payment→"Awaiting Payment", confirmed→"Order Confirmed", shipped→"Shipped", cancelled→"Cancelled", completed→"Completed" |
+| Two-column grid        | `lg:grid-cols-[1fr_360px] items-start`, collapses to single column below `lg` |
+| Left column            | `space-y-6`: Order Items, Shipping Address, Tracking Details (when present), Refund note (when present) |
+| Right sidebar card     | `lg:sticky lg:top-24 h-fit rounded-xl border border-border bg-card p-6 space-y-5` |
+| Sidebar — stepper      | 4 stages: Placed → Confirmed → Shipped → Completed. Cancelled renders separate red panel. |
+| Sidebar — refresh btn  | "Refresh Status" → confirmation page (only when pending_payment)      |
+| Sidebar — summary      | Subtotal / Shipping / Total / Payment badge, separated by `<Separator>` |
+| Sidebar — what's next  | "What's next?" heading + helper text + "Continue Shopping" → `/shop` + "View My Orders" → `/user/orders` |
+| Items section          | Snapshot `productName`, `variantName`, qty, `formatCurrency(totalPrice, "INR")` |
+| Total                  | `formatCurrency(totalAmount, "INR")`                                |
+| Payment badge          | `upfront`→"Paid online (eSewa)", `pay_on_delivery`→"Pay on delivery" |
+| Shipping address       | Snapshot `whitespace-pre-line` text                                  |
+| Refund note            | `ORDER_REFUND_LABELS` when `refundStatus !== "not_applicable"`: safe sentences for pending_manual/processed/failed |
+
+**Pattern notes:**
+- Reused by both `/track-delivery/[orderNumber]` (public, email-gated) and `/orders/[id]/confirmation` (post-checkout + My Orders). Both get the identical two-column layout.
+- Sidebar card styling matches checkout Order Summary card (`rounded-xl border border-border bg-card p-6`, `sticky top-24`).
+- Single root `<div>` (not a fragment) ensures parent CSS grids cannot auto-place internal elements as individual grid items — this was the root cause of the previous layout bug.
+- Snapshot data only — `orderItem.productName/variantName/unitPrice/totalPrice` + `order.shippingAddress`.

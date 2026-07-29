@@ -16,6 +16,7 @@ import Logo from "@/components/logo"
 import { authClient } from "@/lib/auth-client"
 import { signUpSchema, type SignUpFormValues } from "@/validation"
 import { checkEmailAvailability } from "@/actions/check-email"
+import { sendSignupOtp } from "@/actions/pending-signup"
 
 function GoogleIcon({ className }: { className?: string }) {
     return (
@@ -90,23 +91,20 @@ function SignUpForm() {
                 return
             }
 
-            const { error: authError } = await authClient.signUp.email({
+            const result = await sendSignupOtp({
                 name: values.name,
                 email: values.email,
                 password: values.password,
             })
 
-            if (authError) {
-                setError(
-                    authError.message?.toLowerCase().includes("already")
-                        ? "This email is already registered. Please sign in instead."
-                        : authError.message || "Could not create account"
-                )
+            if (!result.success) {
+                setError(result.error || "Could not send verification code")
                 return
             }
 
             const verifyUrl = new URL(`/verify-email`, window.location.origin)
             verifyUrl.searchParams.set("email", values.email)
+            verifyUrl.searchParams.set("flow", "signup")
             if (redirectTo) {
                 verifyUrl.searchParams.set("redirectTo", redirectTo)
             }

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { StarIcon } from "lucide-react"
+import { StarIcon, ImageIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import type { ProductRow } from "@/db/query/products"
@@ -72,8 +72,8 @@ export function ProductCard({ product }: ProductCardProps) {
             className="size-full object-cover transition-transform group-hover:scale-105"
           />
         ) : (
-          <div className="flex size-full items-center justify-center text-muted-foreground/40">
-            <span className="text-4xl">🐾</span>
+          <div className="flex size-full items-center justify-center text-muted-foreground/30">
+            <ImageIcon className="size-10" />
           </div>
         )}
         {hasSale && (

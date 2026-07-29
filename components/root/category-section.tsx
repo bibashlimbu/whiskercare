@@ -2,12 +2,12 @@ import Link from "next/link"
 import type { RootCategory } from "@/db/query/category"
 
 const fallbackGradients = [
-  "from-blue-500/80 to-blue-700/80",
-  "from-emerald-500/80 to-emerald-700/80",
-  "from-orange-500/80 to-orange-700/80",
-  "from-rose-500/80 to-rose-700/80",
-  "from-violet-500/80 to-violet-700/80",
-  "from-teal-500/80 to-teal-700/80",
+  "from-primary/80 to-primary/60",
+  "from-chart-2/80 to-chart-2/60",
+  "from-chart-3/80 to-chart-3/60",
+  "from-chart-4/80 to-chart-4/60",
+  "from-chart-5/80 to-chart-5/60",
+  "from-secondary-foreground/30 to-secondary-foreground/20",
 ]
 
 export function CategorySection({ categories }: { categories: RootCategory[] }) {
@@ -35,11 +35,11 @@ export function CategorySection({ categories }: { categories: RootCategory[] }) 
               )}
               <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
               <div className="relative z-10 flex w-full flex-col gap-1 p-4 md:p-5">
-                <p className="text-sm font-semibold text-white md:text-base">
+                <p className="text-sm font-semibold text-primary-foreground md:text-base">
                   {name}
                 </p>
                 {description && (
-                  <p className="text-xs text-white/70 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-primary-foreground/70 leading-relaxed line-clamp-2">
                     {description}
                   </p>
                 )}

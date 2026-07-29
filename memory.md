@@ -1,46 +1,55 @@
-# Memory — Landing Section Layout Controls (Grid/Carousel + Density + View All)
+# Memory — Promotional Email Blast + NavUser Header Refactor
 
-Last updated: 2026-07-11
+Last updated: 2026-07-29
 
 ## What was built
 
-**Admin-controllable layout per landing section:** each section now has `displayMode` (`grid` | `carousel`) and `columns` (3 | 4 | 5, large-screen density).
+**Promotional Email Blast System** — Admin compose-and-send UI for promotional email campaigns:
+- `db/schema/promotional-email-schema.ts` — `promotional_email_log` table (id, subject, body, recipient_count, success_count, failure_count, sent_by_user_id, created_at)
+- `lib/email/promotional.ts` — `sendPromotionalEmailToOptedInUsers()` — single JOIN query (`user` + `user_preferences WHERE promotional_emails_opt_in = true`), sequential per-recipient try/catch loop, HTML + plain text fallback, logs to `promotional_email_log`
+- `lib/email.ts` — `sendEmail()` extended with optional `html` param (backward compatible)
+- `actions/promotional-email.ts` — 3 admin-guarded server actions: `getOptedInRecipientCount`, `sendPromotionalEmail`, `getSendHistory`
+- `app/admin/marketing/page.tsx` — Suspense-wrapped server component
+- `components/admin/marketing/marketing-workspace.tsx` — Compose form with existing Tiptap `RichTextEditor`, confirm dialog, result stat cards, send-history data table
+- `drizzle/0033_promotional_email_log.sql` + journal entry #33 — migration applied via `psql -f`
+- Table count: 37 (added `promotionalEmailLog`)
 
-- `db/schema/landing-section-schema.ts` — `landingSection` gained `displayMode` (text, default `grid`) + `columns` (integer, default 5).
-- `drizzle/0016_steep_ultimo.sql` — migration generated + applied via `npm run db:migrate`.
-- `validation/landing-section.ts` — added `displayMode` enum (`"grid" | "carousel"`) + `columns` (number, 3–5, coerced).
-- `db/query/landing-sections.ts` — `LandingSectionPublic` + `LandingSectionWithMeta` now include `displayMode`/`columns`; `getActiveLandingSections` passes them through.
-- `actions/landing-sections.ts` — `createLandingSection`/`updateLandingSection` persist both fields.
-- `components/admin/landing-sections/landing-section-form.tsx` — new **Layout** group (Grid/Carousel toggle + "Products per row" Select 3/4/5), on both Manual and Rule tabs; state `displayMode`/`columns` + props `displayMode`/`columns`.
-- `components/root/landing-section-rows.tsx` (server) — header now `flex items-end justify-between` with lightweight **"View all"** `Link href="/shop"` on the right; renders grid (density from `columns`, mobile 2 / tablet 3 fixed) or delegates to carousel.
-- `components/root/landing-section-carousel.tsx` (new, `"use client"`) — shadcn `Carousel`/embla, arrows-only (`CarouselPrevious`/`CarouselNext`), no autoplay, no dots; `CarouselItem` basis `basis-1/2 sm:basis-1/3 lg:basis-1/{3|4|5}` via static `itemBasis` map.
-- `app/admin/landing-sections/[id]/edit/page.tsx` — seeds `displayMode`/`columns` defaults into the form.
-- `components/admin/landing-sections/landing-sections-workspace.tsx` — Type cell shows layout hint (`3-col` / `Carousel`).
-- `context/ui-registry.md` — updated form layout fields + LandingSectionRows entry; added LandingSectionCarousel entry (via `/imprint`).
+**NavUser moved from sidebar footer to admin header:**
+- `components/admin/layout/nav-user.tsx` — refactored with `variant` prop (`"sidebar" | "header"`); header variant shows avatar-only `Button variant="ghost" size="icon" h-8 w-8 rounded-full` with `DropdownMenu side="bottom"`; all `AvatarFallback` use `bg-primary text-primary-foreground` + dynamic first-letter initials
+- `components/admin/layout/header.tsx` — converted to `"use client"` with `useSession()` + `<NavUser variant="header">` on right end (`ml-auto`)
+- `components/admin/layout/app-sidebar.tsx` — NavUser removed from footer, SidebarFooter removed, unused imports cleaned
+- `constants/index.ts` — `marketing` nav group added to `ADMIN_DASHBOARD_DATA` with `Send` icon (type updated in `types/index.ts`)
+- `types/index.ts` — `AdminSidebarData` now includes `marketing`
 
-(Previous session's Hot Picks / Shop filter hardening from 2026-07-10 remains in the codebase, unchanged this session.)
+**Context files updated:**
+- `context/project-overview.md`, `context/architecture.md`, `context/build-plan.md`, `context/library-docs.md`, `context/progress-tracker.md`, `context/ui-registry.md` — all reflect added promotional email schema, actions, component, and NavUser header pattern
 
 ## Decisions made
 
-- Column density maps to **static** Tailwind class strings (`lg:grid-cols-3/4/5`, `lg:basis-1/3/4/5`) via lookup maps — Tailwind cannot emit dynamically-concatenated class names, so never build `lg:grid-cols-${n}`.
-- Mobile always 2-up, tablet always 3-up; only large-screen density changes with `columns` — grid and carousel share this rule so the two modes look interchangeable.
-- "View all" is intentionally a lightweight `/shop` link (no deep-linking into the section's category/brand filters) — noted as a future enhancement, out of scope.
-- Carousel keeps `LandingSectionRows` a server component; only the carousel leaf is `"use client"`.
+- **DB migration**: `db:migrate` hangs; `db:generate`/`db:push` require TTY — future schema changes must be applied via `psql -f` with manual SQL + journal entry
+- **Admin auth guard**: `requireAdmin()` local helper in each action file (same pattern as `actions/brands.ts` etc.)
+- **Email body**: Rich text (not plain text) using existing Tiptap `RichTextEditor` component
+- **Race condition**: User opting out between preview and send is acceptable low-stakes race — no locking
+- **Per-item error isolation**: Sequential loop with try/catch per recipient — one failure does not stop others
+- `npx tsc --noEmit` — 0 errors
 
 ## Problems solved
 
-- Tailwind dynamic class gotcha re-encountered and re-solved with static lookup maps (same pattern already used for grid density elsewhere — consistency enforced via `/imprint`).
+- `npm run db:migrate` hangs indefinitely — confirmed workaround: apply via `psql -f` with manual SQL + journal entry (logged in AGENTS.md and architect.md)
+- eSewa sandbox callback success branch never reached — all `upfront` orders remain `pending_payment` (pre-existing, not addressed this session)
 
 ## Current state
 
-- Feature complete and verified: `npm run db:migrate` applied successfully; `npx tsc --noEmit` = 0 errors; `npm run lint` = 1 error + 24 warnings (identical to pre-change baseline). The 1 error is the **pre-existing** `product-picker-dialog.tsx` setState-in-effect issue — no new lint issues from this feature.
-- Not yet manually verified in a browser: home-page carousel swipe + grid density rendering, and admin create/edit persistence of layout fields.
+- Promotional email system fully implemented — compose UI, core sending, send-history log all in place
+- NavUser in admin header — rendered on right end with avatar-only button + initials
+- `npx tsc --noEmit` — 0 errors
+- `ui-registry.md` updated with "Marketing Workspace" and "Admin Header NavUser" entries
+- Migration #33 applied (37 tables total)
 
 ## Next session starts with
 
-Run `/remember restore` to pick up context. Then manually verify on the home page: (1) carousel mode swipes with arrows and no autoplay/dots, (2) grid density 3/4/5 matches at large screens, (3) admin create/edit persists `displayMode` + `columns`. If arrows clip at `-left-12`/`-right-12` inside the `max-w-7xl px-4` wrapper on small screens, nudge section padding or arrow offset.
+1. Verify `/admin/marketing` page renders correctly in browser (if dev server is running and migration #33 was applied)
 
 ## Open questions
 
-- Should "View all" eventually deep-link into the section's rule filters (category/brand/min/max discount)? Currently just `/shop`.
-- Whether the pre-existing `product-picker-dialog.tsx` lint error should be fixed (setState in effect) — separate from this feature.
+- None

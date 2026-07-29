@@ -42,6 +42,7 @@ type ProductPageClientProps = {
   description: string | null
   features: string | null
   moreInformation: string | null
+  reviewSummary: { count: number; average: number } | null
 }
 
 export function ProductPageClient({
@@ -57,6 +58,7 @@ export function ProductPageClient({
   description,
   features,
   moreInformation,
+  reviewSummary,
 }: ProductPageClientProps) {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     variants.length > 0 ? variants[0].id : null,
@@ -74,6 +76,7 @@ export function ProductPageClient({
           images={displayImages}
           productName={productName}
           productId={productId}
+          selectedVariantId={selectedVariantId}
           hasSale={hasSale}
           discountPercent={discountPercent}
         />
@@ -107,6 +110,7 @@ export function ProductPageClient({
           productDescription={description}
           productFeatures={features}
           productMoreInformation={moreInformation}
+          reviewSummary={reviewSummary}
         />
       </div>
     </div>

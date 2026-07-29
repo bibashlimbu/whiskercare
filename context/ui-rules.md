@@ -16,10 +16,10 @@
 - Applies to: cart drawer item thumbnails, product image gallery empty state, any future image placeholder
 
 ## Shared Navigation Logic
-- `buildNavItems(nodes: CategoryNode[]): NavItem[]` lives in `lib/navigation-data.ts`
-- Both `header.tsx` and `mobile-nav.tsx` import and use this shared function — never duplicate navigation logic
-- Featured check: `if (node.description || node.image)` — includes categories with either description OR image (not description-only)
-- Featured description fallback: `node.description || \`Shop all ${node.name.toLowerCase()} products.\``
+- `lib/navigation-data.ts` was DELETED — navigation is DB-backed via `getPublicNavigation(): PublicNavItem[]` from `db/query/navigation.ts`
+- Both `header.tsx` and `mobile-nav.tsx` consume the `PublicNavItem` type from `getPublicNavigation()` — never duplicate navigation logic or read the category tree directly
+- `nav_item` table drives all menu structure: `columnGroup` groups children into mega-menu columns, `badge`/`isNew` adorn links, `page`/`external`/`category` item types
+- Admin edits navigation through the nav editor (`/admin/navigation`) → `nav-editor-panel.tsx` → `actions/navigation.ts`; seed via `npm run db:seed:nav`
 
 ## Carousel Seed State
 - shadcn `Carousel` component must call `onSelect(api)` on mount to seed initial `canScrollPrev`/`canScrollNext` state
@@ -29,8 +29,8 @@
 ## Validation
 - All admin server actions must validate input with Zod before any DB operation
 - Use `schema.safeParse(input)` for creates, `schema.partial().safeParse(input)` for partial updates
-- Return `{ success: false, message: formatZodError(error) }` on failure
-- Hero carousel actions that return raw objects throw `new Error(formatZodError(error))` instead
+- Return `{ success: false, message: formatZodError(error) }` on failure — never `throw new Error(...)`; hero carousel actions were fixed to match this (previously threw, now return the consistent shape)
+- `bookingLoggedInSchema` (validation/services.ts) is the guest/logged-in switch point: for logged-in users it validates ONLY `petName` + `notes` (no guest contact fields); for guests it validates `guestName`/`guestEmail`/`guestPhone` too. The resolver is swapped per `isGuest`, never trust a client-supplied `userId`
 
 ## Tailwind Token Validation
 - Never use invalid Tailwind tokens like `bg-primary-background` — always use the correct design system tokens (`bg-primary-foreground`, `bg-background`, etc.)

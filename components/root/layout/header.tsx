@@ -7,6 +7,13 @@ import { useSession } from "@/lib/auth-client"
 import {
   UserIcon,
   ChevronRightIcon,
+  LayoutDashboardIcon,
+  ShoppingCartIcon,
+  CalendarCheckIcon,
+  PackageIcon,
+  SettingsIcon,
+  HeartIcon,
+  StarIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -40,22 +47,26 @@ import Logo from "@/components/logo"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { actionLinks } from "@/constants"
 import { authClient } from "@/lib/auth-client"
+import { ConfirmDialog } from "@/components/admin/confirm-delete-dialog"
 import { useRouter } from "next/navigation"
-import type { CategoryNode } from "@/db/query/category"
-import { buildNavItems, type NavItem } from "@/lib/navigation-data"
+import type { PublicNavItem } from "@/db/query/navigation"
 
 const MAX_NAV_DROPDOWN_COLUMNS = 6
 
-function NavLinkItem({ item }: { item: NavItem }) {
+function NavLinkItem({ item }: { item: PublicNavItem }) {
   const pathname = usePathname()
   const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
 
-  if (!item.columns) {
+  if (item.columns.length === 0) {
+    const linkProps = item.external
+      ? { href: item.href, target: "_blank", rel: "noopener noreferrer" }
+      : { href: item.href }
+
     return (
       <NavigationMenuItem>
         <NavigationMenuPrimitive.Link asChild active={isActive}>
           <Link
-            href={item.href}
+            {...linkProps}
             className={`relative inline-flex h-10 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors ${isActive
               ? "text-primary-foreground after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:bg-primary-foreground after:rounded-full"
               : "text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground"
@@ -81,53 +92,43 @@ function NavLinkItem({ item }: { item: NavItem }) {
       </NavigationMenuTrigger>
       <NavigationMenuContent>
         <div className="flex p-0">
-          {item.featured && (
-            <div className="flex w-56 flex-col justify-center gap-2 bg-muted/30 p-5">
-              <p className="font-heading text-sm font-bold text-foreground">
-                {item.featured.title}
-              </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {item.featured.description}
-              </p>
-              <Link
-                href={item.featured.href}
-                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary transition-opacity hover:opacity-80"
-              >
-                Shop All
-                <ChevronRightIcon className="size-3" />
-              </Link>
-            </div>
-          )}
           <div className="flex gap-0">
-            {item.columns?.slice(0, MAX_NAV_DROPDOWN_COLUMNS).map((column, ci) => (
-              <React.Fragment key={column.title}>
+            {item.columns.slice(0, MAX_NAV_DROPDOWN_COLUMNS).map((column, ci) => (
+              <React.Fragment key={column.title || "ungrouped"}>
                 {ci > 0 && <div className="my-5 w-px bg-border" />}
                 <div className="min-w-44 px-5 py-4">
-                  <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                    {column.title}
-                  </p>
+                  {column.title && (
+                    <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                      {column.title}
+                    </p>
+                  )}
                   <ul className="flex flex-col gap-0.5">
-                    {column.links.map((link) => (
-                      <li key={link.label}>
-                        <NavigationMenuLink asChild>
-                          <Link
-                            href={link.href}
-                            className="group/link relative flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground/80 transition-all hover:bg-muted/50 hover:text-foreground"
-                          >
-                            <span className="flex-1">{link.label}</span>
-                            {link.isNew && (
-                              <Badge
-                                variant="secondary"
-                                className="h-4 rounded-full px-1.5 text-[9px] font-bold leading-none"
-                              >
-                                NEW
-                              </Badge>
-                            )}
-                            <ChevronRightIcon className="size-3 text-primary-foreground/40 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:opacity-100" />
-                          </Link>
-                        </NavigationMenuLink>
-                      </li>
-                    ))}
+                    {column.children.map((child) => {
+                      const linkProps = child.external
+                        ? { href: child.href, target: "_blank", rel: "noopener noreferrer" }
+                        : { href: child.href }
+                      return (
+                        <li key={child.id}>
+                          <NavigationMenuLink asChild>
+                            <Link
+                              {...linkProps}
+                              className="group/link relative flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground/80 transition-all hover:bg-muted/50 hover:text-foreground"
+                            >
+                              <span className="flex-1">{child.label}</span>
+                              {child.badge && (
+                                <Badge
+                                  variant="secondary"
+                                  className="h-4 rounded-full px-1.5 text-[9px] font-bold leading-none"
+                                >
+                                  {child.badge}
+                                </Badge>
+                              )}
+                              <ChevronRightIcon className="size-3 text-primary-foreground/40 opacity-0 transition-all group-hover/link:translate-x-0.5 group-hover/link:opacity-100" />
+                            </Link>
+                          </NavigationMenuLink>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               </React.Fragment>
@@ -143,13 +144,16 @@ function UserAvatarMenu({
   name,
   email,
   image,
+  role,
 }: {
   name: string
   email: string
   image?: string | null
+  role?: string
 }) {
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
+  const [logoutOpen, setLogoutOpen] = React.useState(false)
 
   const handleLogout = async () => {
     await authClient.signOut({
@@ -165,6 +169,7 @@ function UserAvatarMenu({
   }
 
   return (
+    <>
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button
@@ -191,55 +196,108 @@ function UserAvatarMenu({
           <p className="truncate text-xs text-muted-foreground">{email}</p>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link href="/user/account" className="cursor-pointer">
-              Manage Account
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/user/orders" className="cursor-pointer">
-              My Orders
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/user/wishlist" className="cursor-pointer">
-              My Wishlist
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/user/reviews" className="cursor-pointer">
-              My Reviews
-            </Link>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
+        {role === "admin" ? (
+          <DropdownMenuGroup>
+            <DropdownMenuItem asChild>
+              <Link href="/user/account" className="cursor-pointer">
+                <UserIcon className="size-4" />
+                Manage Account
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/dashboard" className="cursor-pointer">
+                <LayoutDashboardIcon className="size-4" />
+                Dashboard
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/orders" className="cursor-pointer">
+                <ShoppingCartIcon className="size-4" />
+                Orders
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/bookings" className="cursor-pointer">
+                <CalendarCheckIcon className="size-4" />
+                Bookings
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/products" className="cursor-pointer">
+                <PackageIcon className="size-4" />
+                Products
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/settings" className="cursor-pointer">
+                <SettingsIcon className="size-4" />
+                Settings
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        ) : (
+          <DropdownMenuGroup>
+            <DropdownMenuItem asChild>
+              <Link href="/user/account" className="cursor-pointer">
+                <UserIcon className="size-4" />
+                Manage Account
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/user/orders" className="cursor-pointer">
+                <ShoppingCartIcon className="size-4" />
+                My Orders
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/user/wishlist" className="cursor-pointer">
+                <HeartIcon className="size-4" />
+                My Wishlist
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/user/reviews" className="cursor-pointer">
+                <StarIcon className="size-4" />
+                My Reviews
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
-          onClick={handleLogout}
+          onSelect={() => setLogoutOpen(true)}
         >
           Logout
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+
+    <ConfirmDialog
+      open={logoutOpen}
+      onOpenChange={setLogoutOpen}
+      onConfirm={handleLogout}
+      title="Log out"
+      description="Are you sure you want to log out?"
+      confirmLabel="Log out"
+    >
+      <span className="hidden" />
+    </ConfirmDialog>
+    </>
   )
 }
 
 type HeaderProps = {
-  categories?: CategoryNode[]
+  navItems?: PublicNavItem[]
 }
 
-export function Header({ categories = [] }: HeaderProps) {
+export function Header({ navItems = [] }: HeaderProps) {
   const { data: session } = useSession()
   const mounted = React.useSyncExternalStore(
     () => () => { },
     () => true,
     () => false,
   )
-  const navItems = React.useMemo(() => {
-    const items = buildNavItems(categories)
-    return [{ label: "Shop", href: "/shop" }, ...items]
-  }, [categories])
 
   return (
     <header className="sticky top-0 z-50 bg-primary text-primary-foreground shadow-sm">
@@ -247,7 +305,7 @@ export function Header({ categories = [] }: HeaderProps) {
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 md:gap-6 md:py-3">
         <div className="flex items-center gap-2 md:gap-3">
-          <MobileNav categories={categories} />
+          <MobileNav navItems={navItems} />
           <Logo />
         </div>
 
@@ -293,6 +351,7 @@ export function Header({ categories = [] }: HeaderProps) {
                 name={session.user.name || "Account"}
                 email={session.user.email || ""}
                 image={session.user.image}
+                role={(session.user as Record<string, unknown>).role as string | undefined}
               />
             ) : (
               <Tooltip key={label}>
@@ -322,7 +381,7 @@ export function Header({ categories = [] }: HeaderProps) {
           <NavigationMenu viewport={false}>
             <NavigationMenuList>
               {navItems.map((item) => (
-                <NavLinkItem key={item.label} item={item} />
+                <NavLinkItem key={item.id} item={item} />
               ))}
             </NavigationMenuList>
           </NavigationMenu>

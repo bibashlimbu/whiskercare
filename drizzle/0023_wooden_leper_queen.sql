@@ -1,0 +1,1 @@
+ALTER TABLE "booking" ADD COLUMN "refund_status" text DEFAULT 'not_applicable' NOT NULL;

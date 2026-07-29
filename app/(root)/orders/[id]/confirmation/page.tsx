@@ -1,20 +1,31 @@
 import { Suspense } from "react"
 import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 import { headers } from "next/headers"
-import { CheckCircleIcon } from "lucide-react"
+import { XCircleIcon, Loader2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
+import { CartClearOnOrderReturn } from "@/components/root/cart-clear-on-order-return"
+import { OrderDetailView } from "@/components/root/order-detail-view"
+import { OrderConfirmationReviews } from "@/components/root/order-confirmation-reviews"
 import { getOrderById } from "@/db/query/orders"
+import { getUserReviewsForProducts } from "@/db/query/reviews"
 import { auth } from "@/lib/auth"
 
 type Props = {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ status?: string }>
 }
 
-async function OrderContent({ params }: { params: Props["params"] }) {
+async function OrderContent({
+  params,
+  searchParams,
+}: {
+  params: Props["params"]
+  searchParams: Props["searchParams"]
+}) {
   const { id } = await params
+  const sp = await searchParams
   const order = await getOrderById(id)
 
   if (!order) {
@@ -22,79 +33,116 @@ async function OrderContent({ params }: { params: Props["params"] }) {
   }
 
   const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user || session.user.id !== order.userId) {
-    redirect("/")
+  const isOwner =
+    order.userId === null ||
+    (session?.user && session.user.id === order.userId)
+  if (!isOwner) {
+    notFound()
   }
 
-  const orderDate = new Date(order.createdAt).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
+  const statusHint = sp.status
+
+  const isPaymentFailed =
+    order.status === "pending_payment" && statusHint === "failed"
+
+  const isPending =
+    order.status === "pending_payment" && !isPaymentFailed
+
+  if (isPaymentFailed) {
+    return (
+      <div className="mx-auto max-w-lg">
+        <div className="flex flex-col items-center text-center">
+          <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10">
+            <XCircleIcon className="size-8 text-destructive" />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold text-foreground">
+            Payment Not Completed
+          </h1>
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">
+            Your payment was not completed. Your order has not been placed and
+            you have not been charged.
+          </p>
+          {order.orderNumber && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Reference:{" "}
+              <span className="font-mono font-medium text-foreground">
+                {order.orderNumber}
+              </span>
+            </p>
+          )}
+        </div>
+
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Button asChild className="rounded-full">
+            <Link href="/cart">Try Again</Link>
+          </Button>
+          <Button variant="outline" asChild className="rounded-full">
+            <Link href="/shop">Continue Shopping</Link>
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  if (isPending) {
+    return (
+      <div className="mx-auto max-w-lg">
+        <div className="flex flex-col items-center text-center">
+          <div className="flex size-16 items-center justify-center rounded-full bg-muted">
+            <Loader2Icon className="size-8 animate-spin text-muted-foreground" />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold text-foreground">
+            Waiting for Payment Confirmation
+          </h1>
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">
+            We are still processing your payment. This may take a moment.
+          </p>
+          {order.orderNumber && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Reference:{" "}
+              <span className="font-mono font-medium text-foreground">
+                {order.orderNumber}
+              </span>
+            </p>
+          )}
+        </div>
+
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Button asChild variant="outline" className="rounded-full">
+            <Link href={`/orders/${order.id}/confirmation`}>
+              Refresh Status
+            </Link>
+          </Button>
+          <Button variant="outline" asChild className="rounded-full">
+            <Link href="/shop">Continue Shopping</Link>
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const productIds = [...new Set(order.items.map((item) => item.productId))]
+  const existingReviews = session?.user
+    ? await getUserReviewsForProducts(session.user.id, productIds)
+    : {}
 
   return (
     <>
-      <div className="flex flex-col items-center text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
-          <CheckCircleIcon className="size-8 text-primary" />
-        </div>
-        <h1 className="mt-4 text-2xl font-bold text-foreground">Order Confirmed!</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Thank you for your order. Your order ID is <span className="font-mono text-foreground">{order.id.slice(0, 8)}</span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Placed on {orderDate}
-        </p>
-      </div>
+      <OrderDetailView order={order} />
 
-      <Separator className="my-8" />
-
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">Order Details</h2>
-        <div className="mt-4 space-y-3">
-          {order.items.map((item) => (
-            <div key={item.id} className="flex items-center justify-between text-sm">
-              <div>
-                <p className="font-medium text-foreground">{item.productName}</p>
-                {item.variantName && (
-                  <p className="text-xs text-muted-foreground">{item.variantName}</p>
-                )}
-                <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
-              </div>
-              <span className="font-medium text-foreground">
-                ₹{Number(item.totalPrice).toFixed(2)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <Separator className="my-6" />
-
-      <div className="flex items-center justify-between">
-        <span className="text-base font-semibold text-foreground">Total</span>
-        <span className="text-lg font-bold text-foreground">
-          ₹{Number(order.totalAmount).toFixed(2)}
-        </span>
-      </div>
-
-      {order.shippingAddress && (
-        <div className="mt-6">
-          <h3 className="text-sm font-medium text-foreground">Shipping Address</h3>
-          <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">
-            {order.shippingAddress}
-          </p>
-        </div>
+      {order.status === "completed" && session?.user && (
+        <OrderConfirmationReviews
+          items={order.items}
+          existingReviews={existingReviews}
+        />
       )}
 
-      <div className="mt-8 flex flex-col items-center gap-3">
-        <Button asChild className="rounded-full">
-          <Link href="/">Continue Shopping</Link>
-        </Button>
-        <Button variant="outline" asChild className="rounded-full">
-          <Link href="/user/dashboard/orders">View My Orders</Link>
-        </Button>
-      </div>
+      <CartClearOnOrderReturn
+        orderId={order.id}
+        sourceCartId={order.sourceCartId}
+        orderStatus={order.status}
+        paymentMode={order.paymentMode}
+      />
     </>
   )
 }
@@ -109,11 +157,11 @@ function OrderFallback() {
   )
 }
 
-export default function OrderConfirmationPage({ params }: Props) {
+export default function OrderConfirmationPage({ params, searchParams }: Props) {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
       <Suspense fallback={<OrderFallback />}>
-        <OrderContent params={params} />
+        <OrderContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   )

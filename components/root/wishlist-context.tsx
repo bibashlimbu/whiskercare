@@ -13,15 +13,16 @@ import { getGuestWishlist, setGuestWishlist, toggleGuestWishlist } from "@/lib/w
 import {
   toggleWishlistItem as toggleDbWishlistItem,
   syncGuestWishlistWithDb,
-  getMyWishlistProductIds,
+  getMyWishlistEntries,
 } from "@/actions/wishlist"
 import { toast } from "sonner"
 
 type WishlistContextValue = {
   wishlistProductIds: string[]
+  wishlistCount: number
   isLoading: boolean
-  isInWishlist: (productId: string) => boolean
-  toggleWishlist: (productId: string) => Promise<void>
+  isInWishlist: (productId: string, variantId?: string | null) => boolean
+  toggleWishlist: (productId: string, variantId?: string | null) => Promise<void>
 }
 
 const WishlistContext = createContext<WishlistContextValue | null>(null)
@@ -35,9 +36,15 @@ export function useWishlist() {
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession()
   const user = session?.user ?? null
-  const [wishlistProductIds, setWishlistProductIds] = useState<string[]>([])
+  // productId → array of stored variantIds (null = no variant tracked)
+  const [entries, setEntries] = useState<Record<string, (string | null)[]>>({})
   const [isLoading, setIsLoading] = useState(true)
   const prevUser = useRef<string | null>(null)
+  const entriesRef = useRef(entries)
+  entriesRef.current = entries
+
+  const wishlistProductIds = Object.keys(entries)
+  const wishlistCount = Object.values(entries).reduce((sum, arr) => sum + arr.length, 0)
 
   useEffect(() => {
     const loadWishlist = async () => {
@@ -51,13 +58,18 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
               setGuestWishlist([])
             }
           }
-          const ids = await getMyWishlistProductIds()
-          setWishlistProductIds(ids)
+          const dbEntries = await getMyWishlistEntries()
+          setEntries(dbEntries)
         } else {
-          setWishlistProductIds(getGuestWishlist())
+          const guestIds = getGuestWishlist()
+          const guestEntries: Record<string, (string | null)[]> = {}
+          for (const id of guestIds) {
+            guestEntries[id] = [null]
+          }
+          setEntries(guestEntries)
         }
       } catch {
-        setWishlistProductIds([])
+        setEntries({})
       } finally {
         setIsLoading(false)
       }
@@ -68,9 +80,21 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   }, [user?.id])
 
   useEffect(() => {
-    const handler = () => {
-      if (!user) {
-        setWishlistProductIds(getGuestWishlist())
+    const handler = async () => {
+      if (user) {
+        try {
+          const dbEntries = await getMyWishlistEntries()
+          setEntries(dbEntries)
+        } catch {
+          // ignore
+        }
+      } else {
+        const guestIds = getGuestWishlist()
+        const guestEntries: Record<string, (string | null)[]> = {}
+        for (const id of guestIds) {
+          guestEntries[id] = [null]
+        }
+        setEntries(guestEntries)
       }
     }
 
@@ -80,34 +104,74 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   }, [user])
 
   const isInWishlist = useCallback(
-    (productId: string) => wishlistProductIds.includes(productId),
-    [wishlistProductIds],
+    (productId: string, variantId?: string | null) => {
+      const variants = entries[productId]
+      if (!variants) return false
+      // If no variantId passed, check if product has any entry at all
+      if (variantId === undefined) return variants.length > 0
+      // Check if this specific variant is in the array
+      return variants.includes(variantId ?? null)
+    },
+    [entries],
   )
 
   const toggleWishlist = useCallback(
-    async (productId: string) => {
+    async (productId: string, variantId?: string | null) => {
       if (!user) {
         const updated = toggleGuestWishlist(productId)
-        setWishlistProductIds(updated)
+        const guestEntries: Record<string, (string | null)[]> = {}
+        for (const id of updated) {
+          guestEntries[id] = [null]
+        }
+        setEntries(guestEntries)
         return
       }
 
-      // Optimistically toggle locally
-      setWishlistProductIds((prev) =>
-        prev.includes(productId)
-          ? prev.filter((id) => id !== productId)
-          : [...prev, productId],
-      )
+      const targetVariant = variantId ?? null
+      const prevEntries = entriesRef.current
+      const prevVariants = prevEntries[productId] ?? []
+      const isCurrentlyIn = prevVariants.includes(targetVariant)
+
+      if (isCurrentlyIn) {
+        // Optimistic remove this specific variant
+        setEntries((prev) => {
+          const prevArr = prev[productId] ?? []
+          const nextArr = prevArr.filter((v) => v !== targetVariant)
+          if (nextArr.length === 0) {
+            const next = { ...prev }
+            delete next[productId]
+            return next
+          }
+          return { ...prev, [productId]: nextArr }
+        })
+      } else {
+        // Optimistic add this variant
+        setEntries((prev) => ({
+          ...prev,
+          [productId]: [...(prev[productId] ?? []), targetVariant],
+        }))
+      }
 
       try {
-        await toggleDbWishlistItem(productId)
+        await toggleDbWishlistItem(productId, variantId)
       } catch {
-        // Rollback on failure
-        setWishlistProductIds((prev) =>
-          prev.includes(productId)
-            ? prev.filter((id) => id !== productId)
-            : [...prev, productId],
-        )
+        // Rollback
+        setEntries((prev) => {
+          if (isCurrentlyIn) {
+            // Was in → restore it
+            return { ...prev, [productId]: prevVariants }
+          } else {
+            // Was not in → remove the optimistic add
+            const prevArr = prev[productId] ?? []
+            const nextArr = prevArr.filter((v) => v !== targetVariant)
+            if (nextArr.length === 0) {
+              const next = { ...prev }
+              delete next[productId]
+              return next
+            }
+            return { ...prev, [productId]: nextArr }
+          }
+        })
         toast.error("Failed to update wishlist")
       }
     },
@@ -116,7 +180,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <WishlistContext.Provider
-      value={{ wishlistProductIds, isLoading, isInWishlist, toggleWishlist }}
+      value={{ wishlistProductIds, wishlistCount, isLoading, isInWishlist, toggleWishlist }}
     >
       {children}
     </WishlistContext.Provider>

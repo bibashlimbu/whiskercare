@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useWishlist } from "@/components/root/wishlist-context"
 
 export function WishlistBadgeButton() {
-  const { wishlistProductIds, isLoading } = useWishlist()
+  const { wishlistCount, isLoading } = useWishlist()
 
   const isClient = useSyncExternalStore(
     () => () => {},
@@ -17,7 +17,7 @@ export function WishlistBadgeButton() {
     () => false,
   )
 
-  const count = isClient && !isLoading ? wishlistProductIds.length : 0
+  const count = isClient && !isLoading ? wishlistCount : 0
 
   return (
     <Tooltip>

@@ -10,6 +10,7 @@ import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Pagination } from "@/components/ui/pagination"
 import {
   Dialog,
   DialogContent,
@@ -46,9 +47,12 @@ type BrandFormValues = z.infer<typeof brandSchema>
 
 type BrandWorkspaceProps = {
   brands: BrandRow[]
+  page: number
+  totalPages: number
+  total: number
 }
 
-export function BrandWorkspace({ brands }: BrandWorkspaceProps) {
+export function BrandWorkspace({ brands, page, totalPages, total }: BrandWorkspaceProps) {
   const router = useRouter()
 
   const [selectedBrand, setSelectedBrand] = useState<BrandRow | null>(null)
@@ -74,6 +78,10 @@ export function BrandWorkspace({ brands }: BrandWorkspaceProps) {
   const selectBrand = useCallback((brand: BrandRow) => {
     setSelectedBrand(brand)
   }, [])
+
+  const goToPage = (p: number) => {
+    router.push(`/admin/brands?page=${p}`)
+  }
 
   const resetNewForm = () => {
     createForm.reset({
@@ -173,57 +181,60 @@ export function BrandWorkspace({ brands }: BrandWorkspaceProps) {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <Card className="h-fit">
-          <CardHeader className="border-b border-border">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <CardTitle className="text-base">All brands</CardTitle>
-                <p className="text-sm text-muted-foreground">Select a brand to edit its details.</p>
+        <div className="flex flex-col gap-4">
+          <Card className="h-fit">
+            <CardHeader className="border-b border-border">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base">All brands</CardTitle>
+                  <p className="text-sm text-muted-foreground">Select a brand to edit its details.</p>
+                </div>
+                <p className="text-sm text-muted-foreground">{total} total</p>
               </div>
-              <p className="text-sm text-muted-foreground">{brands.length} total</p>
-            </div>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-1 p-3">
-            {brands.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 py-16 text-center">
-                <p className="text-sm text-muted-foreground">No brands yet.</p>
-                <p className="text-xs text-muted-foreground">Create your first brand to get started.</p>
-              </div>
-            ) : (
-              brands.map((brand) => (
-                <button
-                  key={brand.id}
-                  type="button"
-                  onClick={() => selectBrand(brand)}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors hover:bg-muted/30",
-                    selectedBrand?.id === brand.id
-                      ? "border-primary/50 bg-muted/50"
-                      : "border-transparent",
-                  )}
-                >
-                  <Building2Icon className="size-4 shrink-0 text-muted-foreground" />
-                  <span
+            </CardHeader>
+            <CardContent className="flex flex-col gap-1 p-3">
+              {brands.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-16 text-center">
+                  <p className="text-sm text-muted-foreground">No brands yet.</p>
+                  <p className="text-xs text-muted-foreground">Create your first brand to get started.</p>
+                </div>
+              ) : (
+                brands.map((brand) => (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    onClick={() => selectBrand(brand)}
                     className={cn(
-                      "flex-1 text-sm font-medium",
-                      !brand.isActive && "text-muted-foreground line-through",
+                      "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors hover:bg-muted/30",
+                      selectedBrand?.id === brand.id
+                        ? "border-primary/50 bg-muted/50"
+                        : "border-transparent",
                     )}
                   >
-                    {brand.name}
-                  </span>
-                  <span className="hidden text-[11px] text-muted-foreground/60 md:inline">
-                    /{brand.slug}
-                  </span>
-                  {brand.isActive ? (
-                    <CircleCheckIcon className="size-3.5 text-primary" />
-                  ) : (
-                    <CircleXIcon className="size-3.5 text-muted-foreground/40" />
-                  )}
-                </button>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                    <Building2Icon className="size-4 shrink-0 text-muted-foreground" />
+                    <span
+                      className={cn(
+                        "flex-1 text-sm font-medium",
+                        !brand.isActive && "text-muted-foreground line-through",
+                      )}
+                    >
+                      {brand.name}
+                    </span>
+                    <span className="hidden text-[11px] text-muted-foreground/60 md:inline">
+                      /{brand.slug}
+                    </span>
+                    {brand.isActive ? (
+                      <CircleCheckIcon className="size-3.5 text-primary" />
+                    ) : (
+                      <CircleXIcon className="size-3.5 text-muted-foreground/40" />
+                    )}
+                  </button>
+                ))
+              )}
+            </CardContent>
+          </Card>
+          <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} />
+        </div>
 
         <div className="flex flex-col gap-6">
           {selectedBrand ? (

@@ -12,14 +12,42 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 
-type ConfirmDeleteDialogProps = {
+type ConfirmDialogProps = {
   onConfirm: () => void | Promise<void>
+  title?: string
+  description?: string
+  confirmLabel?: string
+  confirmVariant?: "destructive" | "default"
   itemLabel?: string
-  children: ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  children?: ReactNode
 }
 
-export function ConfirmDeleteDialog({ onConfirm, itemLabel, children }: ConfirmDeleteDialogProps) {
-  const [open, setOpen] = useState(false)
+export function ConfirmDialog({
+  onConfirm,
+  title,
+  description,
+  confirmLabel,
+  confirmVariant = "destructive",
+  itemLabel,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  children,
+}: ConfirmDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false)
+
+  const isControlled = controlledOpen !== undefined
+  const open = isControlled ? controlledOpen : internalOpen
+  const setOpen = isControlled
+    ? (v: boolean) => controlledOnOpenChange?.(v)
+    : setInternalOpen
+
+  const dialogTitle = title ?? `Delete ${itemLabel || "item"}`
+  const dialogDescription =
+    description ??
+    `Are you sure you want to delete this${itemLabel ? ` ${itemLabel.toLowerCase()}` : ""}? This action cannot be undone.`
+  const buttonLabel = confirmLabel ?? "Delete"
 
   async function handleConfirm() {
     try {
@@ -31,25 +59,34 @@ export function ConfirmDeleteDialog({ onConfirm, itemLabel, children }: ConfirmD
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
+      {children && (
+        <DialogTrigger asChild>
+          {children}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete {itemLabel || "item"}</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete this{itemLabel ? ` ${itemLabel.toLowerCase()}` : ""}? This action cannot be undone.
-          </DialogDescription>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription>{dialogDescription}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
-            Delete
+          <Button variant={confirmVariant} onClick={handleConfirm}>
+            {buttonLabel}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
+}
+
+export function ConfirmDeleteDialog({
+  itemLabel,
+  ...rest
+}: Omit<ConfirmDialogProps, "title" | "description" | "confirmLabel"> & {
+  itemLabel?: string
+}) {
+  return <ConfirmDialog itemLabel={itemLabel} {...rest} />
 }

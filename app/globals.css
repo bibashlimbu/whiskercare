@@ -130,3 +130,31 @@
     @apply font-sans;
   }
 }
+
+@media print {
+  body:has(#appointment-print) * {
+    visibility: hidden;
+  }
+
+  #appointment-print,
+  #appointment-print * {
+    visibility: visible;
+  }
+
+  #appointment-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+:root {
+  --site-header-height: 56px;
+}
+@media (min-width: 768px) {
+  :root {
+    --site-header-height: 96px;
+  }
+}

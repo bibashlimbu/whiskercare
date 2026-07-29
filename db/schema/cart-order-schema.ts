@@ -1,5 +1,5 @@
-import { relations } from "drizzle-orm"
-import { index, integer, numeric, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { relations, sql } from "drizzle-orm"
+import { check, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
 
 import { user } from "./auth-schema"
 import { product, productVariant } from "./product-schema"
@@ -8,17 +8,20 @@ export const cart = pgTable(
   "cart",
   {
     id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .unique()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    guestSessionId: text("guest_session_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("cart_userId_idx").on(table.userId)],
+  (table) => [
+    index("cart_userId_idx").on(table.userId),
+    index("cart_guestSessionId_idx").on(table.guestSessionId),
+    uniqueIndex("cart_userId_not_null_idx").on(table.userId).where(sql`${table.userId} IS NOT NULL`),
+    check("cart_identity_check", sql`(${table.userId} IS NOT NULL) <> (${table.guestSessionId} IS NOT NULL)`),
+  ],
 )
 
 export const cartItem = pgTable(
@@ -54,16 +57,34 @@ export const order = pgTable(
   "order",
   {
     id: text("id").primaryKey(),
+    orderNumber: text("order_number").notNull().unique(),
     userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    status: text("status").default("pending").notNull(),
+      .references(() => user.id, { onDelete: "set null" }),
+    guestName: text("guest_name"),
+    guestEmail: text("guest_email"),
+    guestPhone: text("guest_phone"),
+    status: text("status")
+      .$type<"pending_payment" | "confirmed" | "shipped" | "cancelled" | "completed">()
+      .default("pending_payment")
+      .notNull(),
+    subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull(),
+    shippingCost: numeric("shipping_cost", { precision: 10, scale: 2 }).notNull(),
     totalAmount: numeric("total_amount", { precision: 10, scale: 2 }).notNull(),
     shippingAddress: text("shipping_address"),
     billingAddress: text("billing_address"),
-    paymentMethod: text("payment_method"),
-    paymentStatus: text("payment_status").default("pending").notNull(),
+    paymentMode: text("payment_mode")
+      .$type<"upfront" | "pay_on_delivery">()
+      .notNull(),
+    sourceCartId: text("source_cart_id"),
+    transactionRef: text("transaction_ref"),
+    refundStatus: text("refund_status")
+      .$type<"not_applicable" | "pending_manual" | "processed" | "failed">()
+      .notNull()
+      .default("not_applicable"),
     notes: text("notes"),
+    trackingNumber: text("tracking_number"),
+    carrierName: text("carrier_name"),
+    shippedAt: timestamp("shipped_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -97,6 +118,48 @@ export const orderItem = pgTable(
   ],
 )
 
+export const orderPayment = pgTable(
+  "order_payment",
+  {
+    id: text("id").primaryKey(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => order.id, { onDelete: "cascade" }),
+    gateway: text("gateway"),
+    transactionRef: text("transaction_ref").notNull(),
+    status: text("status").default("initiated").notNull(),
+    amount: text("amount"),
+    currency: text("currency"),
+    gatewayMetadata: jsonb("gateway_metadata"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("orderPayment_orderId_idx").on(table.orderId),
+    uniqueIndex("orderPayment_transactionRef_idx").on(table.transactionRef),
+  ],
+)
+
+export const orderNote = pgTable(
+  "order_note",
+  {
+    id: text("id").primaryKey(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => order.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    authorNameSnapshot: text("author_name_snapshot"),
+    note: text("note").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("orderNote_orderId_idx").on(table.orderId)],
+)
+
 // --- Relations ---
 
 export const cartRelations = relations(cart, ({ one, many }) => ({
@@ -128,6 +191,8 @@ export const orderRelations = relations(order, ({ one, many }) => ({
     references: [user.id],
   }),
   items: many(orderItem),
+  payments: many(orderPayment),
+  notes: many(orderNote),
 }))
 
 export const orderItemRelations = relations(orderItem, ({ one }) => ({
@@ -142,5 +207,23 @@ export const orderItemRelations = relations(orderItem, ({ one }) => ({
   variant: one(productVariant, {
     fields: [orderItem.variantId],
     references: [productVariant.id],
+  }),
+}))
+
+export const orderPaymentRelations = relations(orderPayment, ({ one }) => ({
+  order: one(order, {
+    fields: [orderPayment.orderId],
+    references: [order.id],
+  }),
+}))
+
+export const orderNoteRelations = relations(orderNote, ({ one }) => ({
+  order: one(order, {
+    fields: [orderNote.orderId],
+    references: [order.id],
+  }),
+  author: one(user, {
+    fields: [orderNote.authorId],
+    references: [user.id],
   }),
 }))

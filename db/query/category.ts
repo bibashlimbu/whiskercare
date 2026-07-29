@@ -113,6 +113,59 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
   return roots
 }
 
+export async function getCategoryTreeManager({ page = 1, pageSize = 10 }: { page?: number; pageSize?: number } = {}) {
+  const all = await db
+    .select()
+    .from(category)
+    .orderBy(asc(category.sortOrder))
+
+  const map = new Map<string, CategoryNode>()
+  const roots: CategoryNode[] = []
+
+  for (const row of all) {
+    map.set(row.id, {
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      description: row.description,
+      image: row.image,
+      sortOrder: row.sortOrder,
+      isActive: row.isActive,
+      showOnHome: row.showOnHome,
+      parentId: row.parentId,
+      children: [],
+    })
+  }
+
+  for (const node of map.values()) {
+    if (node.parentId && map.has(node.parentId)) {
+      map.get(node.parentId)!.children.push(node)
+    } else if (!node.parentId) {
+      roots.push(node)
+    }
+  }
+
+  const countActive = (nodes: CategoryNode[]): number =>
+    nodes.reduce((sum, node) => sum + (node.isActive ? 1 : 0) + countActive(node.children), 0)
+  const countAll = (nodes: CategoryNode[]): number =>
+    nodes.reduce((sum, node) => sum + 1 + countAll(node.children), 0)
+
+  const totalActive = countActive(roots)
+  const totalAll = countAll(roots)
+  const totalPages = Math.ceil(roots.length / pageSize)
+  const safePage = totalPages > 0 ? Math.min(Math.max(page, 1), totalPages) : 1
+  const start = (safePage - 1) * pageSize
+  const slicedRoots = roots.slice(start, start + pageSize)
+
+  return {
+    tree: slicedRoots,
+    totalPages,
+    page: safePage,
+    totalActive,
+    totalAll,
+  }
+}
+
 export async function getActiveCategoryTree(): Promise<CategoryNode[]> {
   "use cache"
   cacheLife("hours")

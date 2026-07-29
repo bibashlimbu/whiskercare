@@ -19,6 +19,9 @@ export type AdminSidebarData = {
     dashboard: NavMainItem[];
     pages: NavMainItem[];
     catalog: NavMainItem[];
+    booking: NavMainItem[];
+    orders: NavMainItem[];
+    marketing: NavMainItem[];
 }
 
 // --- Hero Carousel Types ---

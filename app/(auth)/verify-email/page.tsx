@@ -7,12 +7,14 @@ import { Mail, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Logo from "@/components/logo"
 import { authClient } from "@/lib/auth-client"
+import { verifySignupOtp, resendSignupOtp } from "@/actions/pending-signup"
 
 function VerifyEmailForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const email = searchParams.get("email") || ""
     const redirectTo = searchParams.get("redirectTo")
+    const flow = searchParams.get("flow")
 
     const [code, setCode] = useState(["", "", "", "", "", ""])
     const [pending, setPending] = useState(false)
@@ -66,16 +68,33 @@ function VerifyEmailForm() {
         setPending(true)
         setError("")
         try {
-            const { error: err } = await authClient.emailOtp.verifyEmail({ email, otp })
-            if (err) {
-                setError(err.message || "Invalid code")
-                setCode(["", "", "", "", "", ""])
-                inputsRef.current[0]?.focus()
-                return
+            if (flow === "signup") {
+                const result = await verifySignupOtp({ email, otp })
+                if (!result.success) {
+                    setError(result.error || "Invalid code")
+                    setCode(["", "", "", "", "", ""])
+                    inputsRef.current[0]?.focus()
+                    return
+                }
+            } else {
+                const { error: err } = await authClient.emailOtp.verifyEmail({ email, otp })
+                if (err) {
+                    setError(err.message || "Invalid code")
+                    setCode(["", "", "", "", "", ""])
+                    inputsRef.current[0]?.focus()
+                    return
+                }
             }
             setSuccess(true)
             const safeRedirect = redirectTo?.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : null
-            setTimeout(() => router.push(safeRedirect || "/user/dashboard"), 1200)
+            const target = safeRedirect || "/"
+            setTimeout(() => {
+                if (flow === "signup") {
+                    window.location.replace(target)
+                } else {
+                    router.push(target)
+                }
+            }, 1200)
         } catch {
             setError("Something went wrong. Please try again.")
         } finally {
@@ -86,13 +105,21 @@ function VerifyEmailForm() {
     async function handleResend() {
         setResending(true)
         try {
-            const { error: err } = await authClient.emailOtp.sendVerificationOtp({
-                email,
-                type: "email-verification",
-            })
-            if (err) {
-                setError(err.message || "Failed to resend code")
-                return
+            if (flow === "signup") {
+                const result = await resendSignupOtp({ email })
+                if (!result.success) {
+                    setError(result.error || "Failed to resend code")
+                    return
+                }
+            } else {
+                const { error: err } = await authClient.emailOtp.sendVerificationOtp({
+                    email,
+                    type: "email-verification",
+                })
+                if (err) {
+                    setError(err.message || "Failed to resend code")
+                    return
+                }
             }
             setResendCooldown(30)
             setCode(["", "", "", "", "", ""])
@@ -158,7 +185,7 @@ function VerifyEmailForm() {
                 <div className="flex flex-col justify-center p-8 md:p-10 lg:p-12">
                     {success ? (
                         <div className="text-center">
-                            <CheckCircle2 className="mx-auto size-14 text-green-500" />
+                            <CheckCircle2 className="mx-auto size-14 text-primary" />
                             <h2 className="mt-4 font-heading text-2xl font-bold text-foreground">
                                 Email Verified!
                             </h2>
@@ -192,7 +219,7 @@ function VerifyEmailForm() {
                                             onKeyDown={(e) => handleKeyDown(i, e)}
                                             onPaste={i === 0 ? handlePaste : undefined}
                                             disabled={pending}
-                                            className="size-11 sm:size-13 rounded-xl border border-border bg-secondary text-center font-heading text-xl font-bold text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+                                            className="size-11 sm:size-13 rounded-lg border border-input bg-transparent text-center font-heading text-xl font-bold text-foreground outline-none transition-colors focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:opacity-50"
                                         />
                                     ))}
                                 </div>

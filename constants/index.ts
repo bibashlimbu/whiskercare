@@ -1,5 +1,5 @@
 import { AdminSidebarData } from "@/types"
-import { Building2Icon, FileText, HeartIcon, LayoutDashboard, LayersIcon, LogInIcon, PackageIcon, PieChart, TruckIcon, UserIcon } from "lucide-react"
+import { BarChart3Icon, Building2Icon, CalendarCheckIcon, FileText, HeartIcon, LayoutDashboard, LayersIcon, LogInIcon, MenuIcon, PackageIcon, PieChart, ScissorsIcon, Send, ShoppingCartIcon, StethoscopeIcon, TruckIcon, UserIcon } from "lucide-react"
 
 export const ADMIN_DASHBOARD_DATA: AdminSidebarData = {
     dashboard: [
@@ -12,6 +12,11 @@ export const ADMIN_DASHBOARD_DATA: AdminSidebarData = {
             title: "Analytics",
             url: "/admin/analytics",
             icon: PieChart
+        },
+        {
+            title: "Navigation",
+            url: "/admin/navigation",
+            icon: MenuIcon,
         },
     ],
     pages: [
@@ -34,6 +39,7 @@ export const ADMIN_DASHBOARD_DATA: AdminSidebarData = {
                 },
             ]
         },
+
     ],
     catalog: [
         {
@@ -50,6 +56,53 @@ export const ADMIN_DASHBOARD_DATA: AdminSidebarData = {
             title: "Brands",
             url: "/admin/brands",
             icon: Building2Icon,
+        },
+
+    ],
+    booking: [
+        {
+            title: "Services",
+            url: "/admin/services",
+            icon: StethoscopeIcon,
+        },
+        {
+            title: "Providers",
+            url: "/admin/providers",
+            icon: ScissorsIcon,
+        },
+        {
+            title: "Bookings",
+            url: "/admin/bookings",
+            icon: CalendarCheckIcon,
+        },
+        {
+            title: "Reports",
+            url: "/admin/reports",
+            icon: BarChart3Icon,
+        },
+    ],
+    orders: [
+        {
+            title: "Orders",
+            url: "/admin/orders",
+            icon: ShoppingCartIcon,
+        },
+        {
+            title: "Reports",
+            url: "/admin/orders/reports",
+            icon: BarChart3Icon,
+        },
+        {
+            title: "Shipping",
+            url: "/admin/shipping",
+            icon: TruckIcon,
+        },
+    ],
+    marketing: [
+        {
+            title: "Marketing",
+            url: "/admin/marketing",
+            icon: Send,
         },
     ],
 }

@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
 
   const getRedirectUrl = (role: string | undefined) => {
     if (role === "admin") return new URL("/admin/dashboard", request.url);
-    if (role === "user") return new URL("/user/dashboard", request.url);
+    if (role === "user") return new URL("/", request.url);
     return new URL("/login", request.url);
   };
 

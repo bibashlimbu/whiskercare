@@ -116,7 +116,7 @@ export function SearchBar() {
         shouldFilter={false}
         className="overflow-visible bg-transparent p-0 shadow-none"
       >
-        <div className="flex items-center rounded-full border border-white/20 bg-white/10 ring-1 ring-white/10 transition-all duration-200 focus-within:border-white/40 focus-within:bg-white/20 focus-within:ring-white/30">
+        <div className="flex items-center rounded-full border border-white/15 bg-white/10 ring-1 ring-white/10 transition-all duration-200 focus-within:border-white/15 focus-within:bg-white/15 focus-within:ring-white/15">
           <div className="flex size-10 shrink-0 items-center justify-center">
             <SearchIcon className="size-4 text-primary-foreground/60" />
           </div>

@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache"
-import { asc, eq, and } from "drizzle-orm"
+import { asc, eq, and, sql } from "drizzle-orm"
 
 import { db } from "@/db"
 import { brand } from "@/db/schema"
@@ -38,6 +38,44 @@ export async function getBrands() {
         showOnHome: row.showOnHome,
       }) satisfies BrandRow,
   )
+}
+
+export async function getBrandsManager({ page = 1, pageSize = 10 }: { page?: number; pageSize?: number } = {}) {
+  const totalResult = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(brand)
+
+  const total = Number(totalResult[0].count)
+  const totalPages = Math.ceil(total / pageSize)
+  const safePage = totalPages > 0 ? Math.min(Math.max(page, 1), totalPages) : 1
+  const offset = (safePage - 1) * pageSize
+
+  const rows = await db
+    .select()
+    .from(brand)
+    .orderBy(asc(brand.name))
+    .limit(pageSize)
+    .offset(offset)
+
+  return {
+    brands: rows.map(
+      (row) =>
+        ({
+          id: row.id,
+          name: row.name,
+          slug: row.slug,
+          description: row.description,
+          logo: row.logo,
+          website: row.website,
+          isActive: row.isActive,
+          showOnHome: row.showOnHome,
+        }) satisfies BrandRow,
+    ),
+    total,
+    totalPages,
+    page: safePage,
+    pageSize,
+  }
 }
 
 export async function getBrandById(id: string) {

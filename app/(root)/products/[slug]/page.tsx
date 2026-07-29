@@ -1,13 +1,17 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import Link from "next/link"
+import { headers } from "next/headers"
 
 import { getProductBySlug, getRelatedProducts } from "@/db/query/products"
 import { ProductPageClient } from "@/components/root/product-page-client"
 import { RelatedProducts } from "@/components/root/related-products"
-import { ProductReviews } from "@/components/root/product-reviews"
+import { ProductReviewsSection } from "@/components/root/product-reviews-section"
 import { RecordRecentlyViewed } from "@/components/root/record-recently-viewed"
 import { BackButton } from "@/components/ui/back-button"
+import { getReviewsForProduct, getReviewSummary, getUserReviewForProduct } from "@/db/query/reviews"
+import { hasCompletedOrderForUser } from "@/db/query/orders"
+import { auth } from "@/lib/auth"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -31,6 +35,20 @@ async function ProductContent({ params }: { params: Props["params"] }) {
     product.categories[0]?.id,
     product.brandId,
   )
+
+  const [reviewSummary, productReviews] = await Promise.all([
+    getReviewSummary(product.id),
+    getReviewsForProduct(product.id),
+  ])
+
+  const session = await auth.api.getSession({ headers: await headers() })
+  const userId = session?.user?.id
+  const [userReview, canReview] = userId
+    ? await Promise.all([
+        getUserReviewForProduct(userId, product.id),
+        hasCompletedOrderForUser(userId, product.id),
+      ])
+    : [null, false]
 
   return (
     <>
@@ -58,6 +76,7 @@ async function ProductContent({ params }: { params: Props["params"] }) {
         description={product.description}
         features={product.features}
         moreInformation={product.moreInformation}
+        reviewSummary={reviewSummary}
       />
 
       {relatedProducts.length > 0 && (
@@ -67,7 +86,13 @@ async function ProductContent({ params }: { params: Props["params"] }) {
       )}
 
       <div className="mt-12">
-        <ProductReviews />
+        <ProductReviewsSection
+          productId={product.id}
+          summary={reviewSummary}
+          reviews={productReviews}
+          userReview={userReview}
+          canReview={canReview}
+        />
       </div>
     </>
   )

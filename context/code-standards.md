@@ -280,7 +280,12 @@ All environment variables defined in `.env` for development. Never hardcode any 
 | `SMTP_PORT`               | `lib/email.ts`                |
 | `SMTP_USER`               | `lib/email.ts`                |
 | `SMTP_PASSWORD`           | `lib/email.ts`                |
-| `SMTP_FROM`               | `lib/email.ts`                |
+| `SMTP_FROM`              | `lib/email.ts`                |
+| `NEXT_PUBLIC_APP_URL`    | `lib/auth-client.ts`, `lib/payments/*`, callback/redirect URLs |
+| `PAYMENT_GATEWAY`        | `lib/payments/get-gateway.ts` (default `"esewa"`) |
+| `ESEWA_MERCHANT_CODE`    | `lib/payments/esewa-gateway.ts` (empty → simulated mode) |
+| `ESEWA_SECRET_KEY`       | `lib/payments/esewa-gateway.ts` (HMAC-SHA256 signature) |
+| `CRON_SECRET`            | `app/api/cron/generate-slots/route.ts` (Bearer auth; must match GitHub Actions repo secret) |
 
 ---
 
@@ -365,9 +370,10 @@ Page (Server Component)
 ## Shared Logic
 
 ### Navigation Data
-- `buildNavItems(nodes: CategoryNode[]): NavItem[]` lives in `lib/navigation-data.ts` — never duplicate in component files
-- Both `header.tsx` and `mobile-nav.tsx` import from this shared module
-- Featured check: `if (node.description || node.image)` — includes either field (not description-only)
+- `getPublicNavigation()` in `db/query/navigation.ts` returns `PublicNavItem[]` — DB-backed `nav_item` table with `columnGroup` for dropdown column grouping
+- Both `header.tsx` and `mobile-nav.tsx` consume `PublicNavItem[]` from the layout server component
+- Admin CRUD lives in `actions/navigation.ts`; admin UI in `components/admin/navigation/`
+- `lib/navigation-data.ts` was deleted — use `getPublicNavigation()` instead
 - Featured description fallback: `node.description || \`Shop all ${node.name.toLowerCase()} products.\``
 
 ### Image Placeholder Pattern
